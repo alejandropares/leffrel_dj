@@ -176,6 +176,11 @@ export class Deck {
   }
 
   // -------------------------------------------------------------- transport
+  /** Where the track would be without the current slip excursion (equals the position when not slipping). */
+  getSlipPosition(): number {
+    return this.state.slipping ? this.player.getSlipPosition() : this.player.getPosition();
+  }
+
   getPosition(): number {
     return this.player.getPosition();
   }

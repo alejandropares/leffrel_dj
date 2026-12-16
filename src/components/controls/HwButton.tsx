@@ -10,6 +10,8 @@ interface HwButtonProps {
   className?: string;
   title?: string;
   shape?: 'pill' | 'round' | 'pad';
+  /** Shown physically pressed (mirrors the hardware button being held). */
+  pressed?: boolean;
 }
 
 const COLORS: Record<NonNullable<HwButtonProps['color']>, string> = {
@@ -26,19 +28,21 @@ const COLORS: Record<NonNullable<HwButtonProps['color']>, string> = {
  * momentary controls (CUE, hot-cue preview, Pad FX) behave like the
  * controller's.
  */
-export function HwButton({ children, onPress, lit = false, color = 'cyan', className = '', title, shape = 'pill' }: HwButtonProps) {
+export function HwButton({ children, onPress, lit = false, color = 'cyan', className = '', title, shape = 'pill', pressed = false }: HwButtonProps) {
   const c = COLORS[color];
   const radius = shape === 'round' ? 'rounded-full' : shape === 'pad' ? 'rounded-md' : 'rounded';
   return (
     <button
       type="button"
       title={title}
-      className={`${radius} touch-none border text-[10px] font-semibold uppercase tracking-wide transition-[background,box-shadow] duration-75 select-none ${className}`}
+      className={`${radius} touch-none border text-[10px] font-semibold uppercase tracking-wide transition-[background,box-shadow,transform] duration-75 select-none active:translate-y-px ${pressed ? 'translate-y-px' : ''} ${className}`}
       style={{
-        borderColor: lit ? c : '#2a2e40',
+        borderColor: pressed ? '#e6e8f0' : lit ? c : '#2a2e40',
         color: lit ? '#0d0e12' : c,
-        background: lit ? c : 'linear-gradient(#1f2232, #151722)',
-        boxShadow: lit ? `0 0 12px ${c}` : undefined,
+        background: lit ? c : pressed ? '#2b3045' : 'linear-gradient(#1f2232, #151722)',
+        boxShadow: [lit ? `0 0 12px ${c}` : '', pressed ? 'inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.35)' : '0 1px 0 rgba(0,0,0,0.5)']
+          .filter(Boolean)
+          .join(', '),
       }}
       onPointerDown={(e) => {
         capturePointer(e);

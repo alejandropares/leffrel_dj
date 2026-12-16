@@ -85,6 +85,8 @@ src/                       React renderer
     djStore / libraryStore / decomposerStore / dawStore / appStore (zustand)
   services/                Backend client (REST + SSE), audio import
   components/              Workspace switcher, DJ controllers, Decomposer, Arrange, shared controls
+    dj/hardware/           Scaled controller chassis, deck panels in hardware layout, MIDI-mirrored buttons
+    dj/waveform/           Tile-cached waveform renderer (RGB / 3-Band / Blue), view prefs, drag & drop
 backend/
   separator_service.py     FastAPI stem server (see below)
   requirements.txt         Runtime deps (PyTorch is installed by the setup script)
@@ -128,10 +130,14 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 - **Slip, reverse/censor, loop roll and hot-cue holds** keep a shadow playhead running. On release the deck continues where the track would have been.
 - **Key:** key is detected on import and shown in Camelot notation. KEY SYNC moves by the smallest number of semitones that reaches the master's key (relative major/minor counts as a match). Key shift changes pitch without changing tempo.
 - **Key lock** uses a WSOLA time-stretcher inside the worklet. The tests check that a 440 Hz tone at +25 % tempo stays at 440 Hz.
-- **Waveforms** are frequency-coloured (red = bass, green = mids, blue = highs, blended additively) and drawn every animation frame. They include beatgrid, hot cue, memory cue and loop overlays.
+- **Waveforms** come in three styles: RGB (red = bass, green = mids, blue = highs), 3-Band (layered blue / amber / white) and Blue. Each deck's waveform is pre-rendered into 512 px tiles at the current zoom and only copied each frame, so four decks scroll at display rate. They show the beatgrid with bar numbers, phrase lines every 16 beats, hot cues, the mix point, the memory cue, the loop and the slip shadow playhead. Drag a waveform to scratch or nudge (the same path as touching the jog: a resting hand stops the track), scroll to zoom from 2 to 64 s, and drag or click the overview to seek. The overview flashes in the last 30 s of a playing track. Each deck header has a phase meter: the beat in the bar, and the offset from the master deck in ms.
 - **BPM / beatgrid:** an onset envelope + autocorrelation gives a first estimate; a fine tempo comb across the whole track refines it. The tests require ≤ 0.1 BPM error on synthetic material.
 - **Sync** matches tempo (with half/double-time folding) and snaps the beat phase on press, then follows the master's tempo.
 - **Headphone cue:** pick an output device in the mixer. The cue/master blend plays through it via `setSinkId`.
+
+### DJ Decks screen
+
+The waveforms sit at the top and stay pinned while you scroll. The controller is drawn below them in its hardware arrangement: loop section on top, jog with the tempo slider on its right, pad mode buttons and pads at the bottom, and SHIFT / CUE / PLAY in the left column. The mixer is in the centre and Beat FX is top right. It scales to fit the window, and the FLX10 view has DECK 1/3 and 2/4 layer buttons and the on-jog display. When a controller is connected, pressing a real button shows it pressed on screen, and hovering any button shows its MIDI address. To load a track, drag a library row onto a deck or its waveform, double-click it to fill a free deck, or use BROWSE + LOAD.
 
 ### MIDI hardware
 

@@ -1,4 +1,5 @@
 import { AudioEngine, type BeatFxChannel } from '@/engine/AudioEngine';
+import { reportActivity, resetActivity } from './controlActivity';
 import { CROSSFADER_CURVES } from '@/engine/dsp';
 import { BEAT_FX_BEATS, BEAT_FX_TYPES, type BeatFxType } from '@/engine/fx/BeatFx';
 import { COLOR_FX_TYPES, type ColorFxType } from '@/engine/fx/ColorFx';
@@ -205,6 +206,7 @@ function appliesInSoftware(event: ControlEvent): boolean {
 
 /** Applies one control event to the engine and UI state. */
 export function dispatchControl(event: ControlEvent): void {
+  reportActivity(event);
   const e = engine();
   if (!e.ready) return;
   const state = dj();
@@ -787,6 +789,7 @@ export function wireEngine(engineInstance: AudioEngine): () => void {
       });
       if (connection && connection.profile.id !== dj().controller) setControllerModel(connection.profile.id);
       if (connection) feedback.flush();
+      else resetActivity();
     }),
   );
   const onUnload = () => engineInstance.midi.allOff();
