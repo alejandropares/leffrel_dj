@@ -67,3 +67,19 @@ body {
   background: var(--color-edge);
   border-radius: 4px;
 }
+
+/* Moving stripes on the running stage of a separation progress bar. */
+.progress-stripes {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.16) 75%, transparent 75%),
+    linear-gradient(90deg, var(--color-cyan), var(--color-magenta), var(--color-amber));
+  background-size: 16px 16px, 100% 100%;
+  animation: progress-stripes 0.8s linear infinite;
+}
+@keyframes progress-stripes {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 16px 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-stripes { animation: none; }
+}

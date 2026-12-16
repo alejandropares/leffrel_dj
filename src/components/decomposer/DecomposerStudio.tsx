@@ -1,21 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { encodeAudioBuffer } from '@/engine/wav';
 import { formatTime, useAnimationFrame } from '@/lib/useAnimationFrame';
-import { importDropped, pickAudio } from '@/services/audioImport';
+import { isTerminal } from '@/services/backendClient';
+import { importDropped, pickAudio, type ImportedAudio } from '@/services/audioImport';
 import { notify, useAppStore } from '@/store/appStore';
 import { loadItemToDeck, setControllerModel } from '@/store/controlRouter';
 import { useDawStore } from '@/store/dawStore';
 import { getAuditionPlayer, STEM_COLORS, STEM_LABELS, useDecomposerStore } from '@/store/decomposerStore';
 import { useDjStore } from '@/store/djStore';
 import { newId, useLibraryStore } from '@/store/libraryStore';
-import type { SeparationEngine } from '@/services/backendClient';
+import { JobQueue, ServerStatus } from './JobQueue';
+import { ModelPicker } from './ModelPicker';
+import { SeparationProgress } from './SeparationProgress';
 import { StemWaveformStack } from './StemWaveformStack';
-
-const ENGINES: { id: SeparationEngine; label: string; hint: string }[] = [
-  { id: 'demucs', label: 'Demucs htdemucs_6s', hint: '6 stems in one pass. Fast, solid all-rounder.' },
-  { id: 'bs_roformer', label: 'BS-RoFormer + Demucs', hint: 'Best vocal isolation, then Demucs splits the instrumental.' },
-  { id: 'mel_roformer', label: 'Mel-Band RoFormer + Demucs', hint: 'Alternative RoFormer vocals; smoother on dense mixes.' },
-];
 
 function Transport() {
   const source = useDecomposerStore((s) => s.source);
@@ -32,6 +29,7 @@ function Transport() {
     <div className="flex items-center gap-2">
       <button
         className="h-9 w-9 rounded-full bg-lime/90 text-sm font-bold text-bg shadow-[0_0_12px_var(--color-lime)]"
+        title="Play / pause (Space)"
         onClick={() => {
           const player = getAuditionPlayer();
           if (player.playing) player.pause();
@@ -42,6 +40,7 @@ function Transport() {
       </button>
       <button
         className="h-9 w-9 rounded-full bg-panel-2 text-sm text-text ring-1 ring-edge"
+        title="Stop"
         onClick={() => {
           const player = getAuditionPlayer();
           player.pause();
@@ -56,27 +55,50 @@ function Transport() {
   );
 }
 
-/** Module 3: AI Stem Decomposer Studio. */
+/** Module 3: AI Stem Decomposer — pick a model, watch the separation live, audition and route the stems. */
 export function DecomposerStudio() {
   const s = useDecomposerStore();
-  const backend = useAppStore((a) => a.backend);
   const setWorkspace = useAppStore((a) => a.setWorkspace);
   const [zoom, setZoom] = useState(1);
   const [scroll, setScroll] = useState(0);
   const [targetDeck, setTargetDeck] = useState(0);
   const [dragOver, setDragOver] = useState(false);
 
+  useEffect(() => {
+    s.ensureFeed();
+    void s.refreshServerInfo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Space toggles audition playback (unless typing in a field).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || (e.target as HTMLElement).closest('input, select, textarea, button')) return;
+      e.preventDefault();
+      const player = getAuditionPlayer();
+      if (player.playing) player.pause();
+      else player.play();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const job = s.studioJobId ? s.jobs[s.studioJobId] : undefined;
+  const busy = Boolean(job && !isTerminal(job.status));
   const duration = s.source?.buffer.duration ?? 1;
   const span = duration / zoom;
   const start = Math.min(scroll, duration - span);
   const view = { start: Math.max(0, start), end: Math.max(0, start) + span };
-  const progress = s.job?.progress ?? 0;
-  const backendReady = backend.state === 'ready';
+  const serverReady = s.feed === 'live' || s.feed === 'polling';
   const baseName = s.source?.name.replace(/\.[^.]+$/, '') ?? 'stems';
 
-  const onDrop = async (files: FileList) => {
-    const [first] = await importDropped(files);
-    if (first) await s.setSource(first);
+  /** One track opens in the studio; several are queued with the current settings. */
+  const handleAudios = async (audios: ImportedAudio[]) => {
+    if (audios.length === 1) await s.setSource(audios[0]!);
+    else if (audios.length > 1) {
+      if (!s.source) await s.setSource(audios[0]!);
+      await s.enqueue(audios);
+    }
   };
 
   const sendToDaw = () => {
@@ -122,177 +144,151 @@ export function DecomposerStudio() {
     }
   };
 
+  const separateButton = (
+    <div className="flex items-center gap-2">
+      {job?.status === 'done' && (
+        <button
+          className="rounded px-3 py-2 text-[11px] font-semibold text-muted ring-1 ring-edge hover:text-text"
+          title="Separate again with the current settings, ignoring any cached result"
+          onClick={() => void s.separate(true)}
+        >
+          Re-run
+        </button>
+      )}
+      <button
+        className="rounded bg-magenta px-5 py-2 text-xs font-bold text-bg shadow-[0_0_16px_var(--color-magenta)] disabled:opacity-40 disabled:shadow-none"
+        disabled={!s.source || !serverReady || busy}
+        onClick={() => void s.separate()}
+        title={!serverReady ? 'Waiting for the stem server' : busy ? 'This track is being separated' : 'Separate with the settings above'}
+      >
+        {busy ? 'Separating…' : 'Separate stems'}
+      </button>
+    </div>
+  );
+
   return (
     <div
-      className="flex h-full flex-col gap-3 overflow-auto p-4"
+      className="flex h-full gap-3 p-3"
       onDragOver={(e) => {
         e.preventDefault();
         setDragOver(true);
       }}
-      onDragLeave={() => setDragOver(false)}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDragOver(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
-        void onDrop(e.dataTransfer.files);
+        void importDropped(e.dataTransfer.files).then(handleAudios);
       }}
     >
-      <div className="flex flex-wrap items-end gap-4 rounded-xl bg-panel p-4 ring-1 ring-edge">
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Source</span>
-          <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+        {/* Source + settings */}
+        <div className={`flex flex-col gap-3 rounded-xl bg-panel p-4 ring-1 transition-colors ${dragOver ? 'ring-2 ring-magenta' : 'ring-edge'}`}>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Source</span>
             <button
               className="rounded bg-cyan/15 px-3 py-1.5 text-xs font-semibold text-cyan ring-1 ring-cyan/40 hover:bg-cyan/25"
-              onClick={async () => {
-                const [first] = await pickAudio(false);
-                if (first) await s.setSource(first);
-              }}
-              disabled={s.busy}
+              onClick={async () => handleAudios(await pickAudio(true))}
             >
-              Import .wav / .flac / .mp3
+              Import audio…
             </button>
-            <span className="max-w-72 truncate text-xs text-text">{s.source?.name ?? 'No file loaded — or drop one here'}</span>
+            {s.source ? (
+              <span className="flex min-w-0 items-center gap-2 text-xs">
+                <span className="truncate text-text">{s.source.name}</span>
+                <span className="font-mono text-muted">{formatTime(s.source.buffer.duration).slice(0, -2)}</span>
+                <span className="font-mono text-muted">{s.source.buffer.sampleRate / 1000} kHz</span>
+                {!busy && (
+                  <button className="text-[10px] text-muted hover:text-text" onClick={() => s.reset()} title="Close this track">
+                    ✕
+                  </button>
+                )}
+              </span>
+            ) : (
+              <span className="text-xs text-muted">WAV, FLAC, AIFF, MP3, OGG or M4A — drop one track, or several to queue them</span>
+            )}
+            <div className="ml-auto">{separateButton}</div>
           </div>
+          <ModelPicker disabled={busy} />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Model</span>
-          <select
-            className="rounded bg-panel-2 px-2 py-1.5 text-xs text-text ring-1 ring-edge"
-            value={s.options.engine}
-            onChange={(e) => s.setOptions({ engine: e.target.value as SeparationEngine })}
-            title={ENGINES.find((e) => e.id === s.options.engine)?.hint}
-          >
-            {ENGINES.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {job && <SeparationProgress job={job} onCancel={() => void s.cancel(job.id)} onRetry={() => void s.separate(true)} />}
 
-        <label className="flex items-center gap-1.5 text-xs text-text">
-          <input type="checkbox" className="accent-magenta" checked={s.options.splitVocals} onChange={(e) => s.setOptions({ splitVocals: e.target.checked })} />
-          Lead / backing vocals
-        </label>
-        <label className="flex items-center gap-1.5 text-xs text-text">
-          <input type="checkbox" className="accent-amber" checked={s.options.splitDrums} onChange={(e) => s.setOptions({ splitDrums: e.target.checked })} />
-          Kick / snare / toms / hats
-        </label>
-
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Format</span>
-          <select
-            className="rounded bg-panel-2 px-2 py-1.5 text-xs text-text ring-1 ring-edge"
-            value={s.options.outputFormat}
-            onChange={(e) => s.setOptions({ outputFormat: e.target.value as 'wav24' | 'wav32f' | 'wav16' })}
-          >
-            <option value="wav24">WAV 24-bit</option>
-            <option value="wav32f">WAV 32-bit float</option>
-            <option value="wav16">WAV 16-bit</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Quality (shifts)</span>
-          <input
-            type="number"
-            min={0}
-            max={10}
-            value={s.options.shifts}
-            onChange={(e) => s.setOptions({ shifts: Math.max(0, Math.min(10, Number(e.target.value))) })}
-            className="w-16 rounded bg-panel-2 px-2 py-1.5 text-xs text-text ring-1 ring-edge"
-          />
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          {s.busy ? (
-            <button className="rounded bg-danger/20 px-4 py-2 text-xs font-bold text-danger ring-1 ring-danger/50" onClick={() => void s.cancel()}>
-              Cancel
-            </button>
-          ) : (
-            <button
-              className="rounded bg-magenta px-4 py-2 text-xs font-bold text-bg shadow-[0_0_16px_var(--color-magenta)] disabled:opacity-40 disabled:shadow-none"
-              disabled={!s.source || !backendReady}
-              onClick={() => void s.separate()}
-              title={backendReady ? undefined : 'Waiting for the stem server'}
-            >
-              Separate stems
-            </button>
-          )}
-        </div>
-      </div>
-
-      {(s.busy || s.job) && (
-        <div className="rounded-xl bg-panel px-4 py-3 ring-1 ring-edge">
-          <div className="mb-1.5 flex justify-between text-[11px]">
-            <span className="text-text">{s.job?.stage ?? 'Starting…'}</span>
-            <span className="font-mono text-muted">
-              {(progress * 100).toFixed(0)}% · {backend.device ?? 'device unknown'}
+        {s.loading && (
+          <div className="flex items-center gap-3 rounded-xl bg-panel px-4 py-2 ring-1 ring-edge">
+            <span className="text-[11px] text-text">Loading stems</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded bg-[#0b0c11]">
+              <div className="h-full rounded bg-cyan transition-[width] duration-150" style={{ width: `${(s.loading.done / s.loading.total) * 100}%` }} />
+            </div>
+            <span className="font-mono text-[11px] text-muted">
+              {s.loading.done}/{s.loading.total}
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded bg-[#0b0c11]">
-            <div
-              className="h-full rounded bg-gradient-to-r from-cyan via-magenta to-amber transition-[width] duration-200"
-              style={{ width: `${Math.max(2, progress * 100)}%` }}
-            />
-          </div>
-          {s.job?.status === 'error' && <p className="mt-2 text-[11px] text-danger">{s.job.message}</p>}
-        </div>
-      )}
+        )}
 
-      {s.source ? (
-        <div className="flex flex-col gap-3 rounded-xl bg-panel p-4 ring-1 ring-edge">
-          <div className="flex flex-wrap items-center gap-4">
-            <Transport />
-            <div className="flex items-center gap-2 text-[10px] text-muted">
-              Zoom
-              <input type="range" min={1} max={32} step={0.5} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-28 accent-cyan" />
-              Scroll
-              <input
-                type="range"
-                min={0}
-                max={Math.max(0, duration - span)}
-                step={0.1}
-                value={Math.min(scroll, duration - span)}
-                onChange={(e) => setScroll(Number(e.target.value))}
-                className="w-40 accent-cyan"
-                disabled={zoom <= 1}
-              />
-            </div>
-            {s.stems.length > 0 && (
-              <div className="ml-auto flex items-center gap-2">
-                <button className="rounded bg-cyan/15 px-3 py-1.5 text-xs font-semibold text-cyan ring-1 ring-cyan/40 hover:bg-cyan/25" onClick={sendToDaw}>
-                  Send to DAW
-                </button>
-                <div className="flex items-center overflow-hidden rounded ring-1 ring-amber/40">
-                  <button className="bg-amber/15 px-3 py-1.5 text-xs font-semibold text-amber hover:bg-amber/25" onClick={() => void loadToDeck()}>
-                    Load to DJ Deck
-                  </button>
-                  <select className="bg-panel-2 px-1 py-1.5 text-xs text-amber" value={targetDeck} onChange={(e) => setTargetDeck(Number(e.target.value))}>
-                    {[0, 1, 2, 3].map((d) => (
-                      <option key={d} value={d}>
-                        {d + 1}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <button className="rounded bg-lime/15 px-3 py-1.5 text-xs font-semibold text-lime ring-1 ring-lime/40 hover:bg-lime/25" onClick={() => void exportStems()}>
-                  Export stems (.wav)
-                </button>
+        {s.source ? (
+          <div className="flex flex-col gap-3 rounded-xl bg-panel p-4 ring-1 ring-edge">
+            <div className="flex flex-wrap items-center gap-4">
+              <Transport />
+              <div className="flex items-center gap-2 text-[10px] text-muted">
+                Zoom
+                <input type="range" min={1} max={32} step={0.5} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-28 accent-cyan" />
+                Scroll
+                <input
+                  type="range"
+                  min={0}
+                  max={Math.max(0, duration - span)}
+                  step={0.1}
+                  value={Math.min(scroll, duration - span)}
+                  onChange={(e) => setScroll(Number(e.target.value))}
+                  className="w-40 accent-cyan"
+                  disabled={zoom <= 1}
+                />
               </div>
+              {s.stems.length > 0 && (
+                <div className="ml-auto flex items-center gap-2">
+                  <button className="rounded bg-cyan/15 px-3 py-1.5 text-xs font-semibold text-cyan ring-1 ring-cyan/40 hover:bg-cyan/25" onClick={sendToDaw}>
+                    Send to DAW
+                  </button>
+                  <div className="flex items-center overflow-hidden rounded ring-1 ring-amber/40">
+                    <button className="bg-amber/15 px-3 py-1.5 text-xs font-semibold text-amber hover:bg-amber/25" onClick={() => void loadToDeck()}>
+                      Load to DJ Deck
+                    </button>
+                    <select className="bg-panel-2 px-1 py-1.5 text-xs text-amber" value={targetDeck} onChange={(e) => setTargetDeck(Number(e.target.value))}>
+                      {[0, 1, 2, 3].map((d) => (
+                        <option key={d} value={d}>
+                          {d + 1}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <button className="rounded bg-lime/15 px-3 py-1.5 text-xs font-semibold text-lime ring-1 ring-lime/40 hover:bg-lime/25" onClick={() => void exportStems()}>
+                    Export stems (.wav)
+                  </button>
+                </div>
+              )}
+            </div>
+            <StemWaveformStack view={view} />
+            {s.stems.length === 0 && !busy && !s.loading && (
+              <p className="text-center text-[11px] text-muted">Choose a model above and press Separate stems. Stems appear here, phase-aligned with the original.</p>
             )}
           </div>
-          <StemWaveformStack view={view} />
-        </div>
-      ) : (
-        <div
-          className={`flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-10 text-center transition-colors ${dragOver ? 'border-magenta bg-magenta/5' : 'border-edge'}`}
-        >
-          <p className="text-sm text-text">Drop a track here to separate it into stems</p>
-          <p className="max-w-md text-xs text-muted">
-            Vocals (lead/backing), drums (kick, snare, toms, hats), bass, guitar, piano/keys and synths/other — phase-aligned, ready for the DAW or live stem mixing on the FLX10 layout.
-          </p>
-        </div>
-      )}
+        ) : (
+          <div
+            className={`flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-10 text-center transition-colors ${dragOver ? 'border-magenta bg-magenta/5' : 'border-edge'}`}
+          >
+            <p className="text-sm text-text">Drop a track here to separate it into stems</p>
+            <p className="max-w-md text-xs text-muted">
+              Vocals (lead/backing), drums (kick, snare, toms, hats), bass, guitar, piano/keys and synths/other — phase-aligned, ready for the DAW or live stem mixing on the FLX10 layout. Finished separations
+              in the list on the right open with one click.
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="flex w-80 shrink-0 flex-col gap-3">
+        <ServerStatus />
+        <JobQueue />
+      </div>
     </div>
   );
 }

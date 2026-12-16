@@ -103,14 +103,23 @@ tests/                     Vitest: worklet DSP, analysis, key, mixer curves, WAV
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/health` | Status, device (`cuda` / `mps` / `cpu`), installed engines |
-| GET | `/models` | Engines and model checkpoints |
-| POST | `/jobs` | `{ path, engine, split_vocals, split_drums, output_format, shifts }` — separates a local file |
+| GET | `/models` | Engines and checkpoints, with whether each is already on disk |
+| POST | `/estimate` | The stage plan (labels and weights) for a request |
+| POST | `/jobs` | `{ path, engine, split_vocals, split_drums, output_format, shifts, force }` — separates a local file |
 | POST | `/jobs/upload` | Same, multipart upload (browser mode) |
+| GET | `/jobs` | Every job, including finished ones from earlier sessions |
 | GET | `/jobs/{id}` | Snapshot |
-| GET | `/jobs/{id}/events` | **Server-Sent Events** progress stream |
-| WS | `/ws/jobs/{id}` | **WebSocket** progress stream |
+| GET | `/jobs/{id}/events` | **Server-Sent Events** progress stream for one job |
+| WS | `/ws/jobs/{id}` | **WebSocket** progress stream for one job |
+| WS | `/ws/jobs` | **WebSocket** feed of all jobs: `snapshot` on connect, then `job` / `removed` messages |
 | DELETE | `/jobs/{id}` | Cancel |
+| DELETE | `/jobs/{id}/files` | Cancel if running, delete the stems and forget the job |
 | GET | `/jobs/{id}/stems/{name}` | Download a stem WAV |
+| GET | `/jobs/{id}/input` | The original audio (to reopen a finished separation) |
+
+**Progress.** A snapshot carries `progress` (0–1, never decreasing) and `stages` (id, label, weight, status, progress), plus `stage`, a `detail` line (such as a checkpoint download), `elapsed`, `eta`, `speed` (× realtime) and `estimated`. Progress is real: the Demucs split bar, the RoFormer/MDX23C chunk bars and the checkpoint downloads are all tqdm bars, and the server captures them per worker thread. When a model reports nothing for a while, its stage moves along a time estimate based on the device and the audio length. That estimate never goes past 90 % of the stage, and `estimated` is set while it's in use. Cancelling also works from inside a progress update, so a running model stops at its next chunk.
+
+**Cache and history.** Each finished job writes a `manifest.json` next to its stems and is listed again after a restart. A request with the same audio (by content hash) and the same options returns the earlier job at once with `cached: true`, unless `force` is set.
 
 **Pipeline**
 
@@ -134,6 +143,10 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 - **BPM / beatgrid:** an onset envelope + autocorrelation gives a first estimate; a fine tempo comb across the whole track refines it. The tests require ≤ 0.1 BPM error on synthetic material.
 - **Sync** matches tempo (with half/double-time folding) and snaps the beat phase on press, then follows the master's tempo.
 - **Headphone cue:** pick an output device in the mixer. The cue/master blend plays through it via `setSinkId`.
+
+### Stem Decomposer screen
+
+Pick a model (Demucs, BS-RoFormer or Mel-Band RoFormer, each marked if its checkpoint still needs downloading) and the optional lead/backing and drum-kit splits, a quality level (Demucs shifts) and an output format. The progress bar is split into the job's stages, each as wide as its share of the work. It shows the running stage, ETA, speed and device, any checkpoint download, and an *estimated* tag when a model is silent. Progress arrives over the all-jobs WebSocket; if that's unavailable the app polls once a second and says so. When the job finishes its stems open below the mix with solo, mute, phase and gain controls. From there you can send them to the DAW, load them onto an FLX10 deck, or export them. The *Separations* list on the right holds queued, running and earlier jobs: drop several files to queue them, click a finished one to reopen it, and hover a job to cancel it, delete it or show its files.
 
 ### DJ Decks screen
 

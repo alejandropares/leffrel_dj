@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DecomposerStudio } from '@/components/decomposer/DecomposerStudio';
+import { useDecomposerStore } from '@/store/decomposerStore';
 import { TopBar } from '@/components/layout/TopBar';
 import { ArrangeWorkspace } from '@/components/workspaces/ArrangeWorkspace';
 import { DjWorkspace } from '@/components/workspaces/DjWorkspace';
@@ -67,6 +68,12 @@ export function App() {
     void bridge.backend.getStatus().then(setBackend);
     return bridge.backend.onStatus(setBackend);
   }, [setBackend]);
+
+  // Follow stem separations from anywhere in the app (queue toasts, auto-open in the studio).
+  const backendState = useAppStore((s) => s.backend.state);
+  useEffect(() => {
+    if (backendState === 'ready') useDecomposerStore.getState().ensureFeed();
+  }, [backendState]);
 
   // Dropping audio anywhere outside the Decomposer adds it to the library.
   useEffect(() => {
