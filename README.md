@@ -8,8 +8,8 @@ One audio engine, one master clock and one asset library are shared by four work
 | --- | --- |
 | **DJ Decks** — Pioneer DDJ-FLX4 / DDJ-FLX10 virtual controllers + Web MIDI hardware | ✅ Working |
 | **Stem Decomposer** — Demucs htdemucs_6s, BS-RoFormer, Mel-Band RoFormer, lead/backing vocals, drum kit split | ✅ Working |
-| **Arrange (DAW)** — receives aligned stems from the Decomposer (volume / mute / solo, synced playback) | 🟡 First slice; editing, MIDI, insert FX, project save and export come in phase 2 |
-| **Instruments** — synth, drum machine, piano roll, bounce | ⏳ Phase 3 |
+| **Arrange (DAW)** — audio + MIDI tracks, clip editing, piano roll, mixer with EQ / compressor / sends, reverb + delay returns, loop, metronome, MIDI recording, undo, WAV export and bounce | ✅ Working (project save/load not yet) |
+| **Instruments** — PolySynth (subtractive / FM) and 16-pad drum sampler with step sequencer and slicing | ✅ Working |
 
 ---
 
@@ -75,6 +75,16 @@ src/                       React renderer
     CueOutput.ts           Headphone mix routed to a second audio device (setSinkId)
     analysis/              Web Worker: 3-band RGB waveform + BPM / beatgrid detection
     wav.ts                 16/24/32-bit float WAV encoder
+  studio/                  DAW + instruments engine (runs live and in OfflineAudioContext)
+    model.ts               Beat-based project model, clip split/trim, playback event collection (pure)
+    graph.ts               ProjectGraph: channel strips, instruments, returns, master; schedules events
+    mixer.ts               ChannelStrip (3-band EQ, compressor, pan, fader, sends), reverb + delay returns
+    StudioEngine.ts        Realtime transport: lookahead scheduler, loop, metronome, monitoring, MIDI record
+    render.ts              Offline mixdown / bounce with the same graph
+    synth/                 PolySynth, VoiceAllocator, parameters, factory presets
+    drums/                 DrumSampler, synthesized default kit + sample bank, step patterns, transient slicer
+    NoteInput.ts           USB MIDI keyboards + computer keyboard as a piano
+    Rack.ts                The Instruments workspace's live synth / drums and step sequencer
   midi/
     MidiControllerManager.ts  Web MIDI: auto-detect, 7/14-bit + relative decoding, deduplicated output, MIDI learn
     ControllerFeedback.ts     State → LEDs, RGB pads, level meters, FLX10 jog displays (pure functions, 30 Hz)
@@ -85,6 +95,8 @@ src/                       React renderer
     djStore / libraryStore / decomposerStore / dawStore / appStore (zustand)
   services/                Backend client (REST + SSE), audio import
   components/              Workspace switcher, DJ controllers, Decomposer, Arrange, shared controls
+    daw/                   Timeline (canvas), piano roll, mixer view, instrument drawer, transport bar
+    instruments/           SynthEditor, DrumKitEditor, StepSequencer, PianoKeyboard, ParamKnob
     dj/hardware/           Scaled controller chassis, deck panels in hardware layout, MIDI-mirrored buttons
     dj/waveform/           Tile-cached waveform renderer (RGB / 3-Band / Blue), view prefs, drag & drop
 backend/
@@ -143,6 +155,44 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 - **BPM / beatgrid:** an onset envelope + autocorrelation gives a first estimate; a fine tempo comb across the whole track refines it. The tests require ≤ 0.1 BPM error on synthetic material.
 - **Sync** matches tempo (with half/double-time folding) and snaps the beat phase on press, then follows the master's tempo.
 - **Headphone cue:** pick an output device in the mixer. The cue/master blend plays through it via `setSinkId`.
+
+## DAW and instruments
+
+**Arrange (Module 1)**
+
+- **Timeline.**
+  - Audio tracks and instrument tracks (Synth or Drums). Drop audio files onto a lane, use *Import audio…*, or press *Send to DAW* in the Decomposer or the Instruments workspace.
+  - Drag a clip to move it, also to another track of the same kind. Drag its edges to trim; on audio clips, drag the top corners to set fades.
+  - Shift-click to select several clips. *Split* (Ctrl+E) cuts at the playhead; *Duplicate* is Ctrl+D; Del deletes.
+  - Undo with Ctrl+Z and redo with Ctrl+Shift+Z. A continuous drag or knob turn counts as one undo step.
+  - The grid snaps from 1 bar down to 1/32.
+- **Ruler.** Drag the top strip to set the loop (click it to turn the loop on or off). Click or drag below it to move the playhead.
+- **Navigation.** Ctrl+wheel zooms around the pointer and Shift+wheel scrolls in time. The view follows the playhead while playing.
+- **MIDI.** Double-click an empty instrument lane to create a clip, and double-click a clip to open the piano roll:
+  - Click to draw a note and drag to set its length. Drag a note to move it, drag its right edge to resize, and double-click (or right-click) it to delete.
+  - ↑ / ↓ transposes (Shift for octaves). Q quantizes; Ctrl+A selects all; Ctrl+D duplicates.
+  - The bottom lane sets velocity. Drum clips show the pad names.
+- **Recording.** Arm an instrument track (●) and press Record (Shift+R). Notes from a USB MIDI keyboard, or from the computer keyboard when ⌨ Keys is on, are recorded into a new clip. The selected or armed track is always playable live.
+- **Mixer view.** Each track has a 3-band EQ, a compressor with make-up gain, pan, reverb and delay sends, a fader and a meter, plus mute / solo / arm. The reverb and delay returns have size, tempo-synced time and feedback. The master strip feeds the app master, together with the decks.
+- **Playback.** Audio clips start sample-accurately at their scheduled time, so stems stay aligned. Notes and the metronome are scheduled 120 ms ahead, and scheduling splits at the loop end so loops are seamless. Edits during playback re-anchor at the current position.
+- **Export.** *Export WAV* renders the arrangement offline through the same graph, with a safety limiter and a −0.3 dBFS ceiling, as a 24-bit file. *Bounce track* renders the selected track dry onto a new audio track.
+
+**Instruments (Module 4)**
+
+- **PolySynth.**
+  - Two oscillators (sine / triangle / saw / square, octave, semitone, fine, level), FM from osc 2 to osc 1, a sub oscillator and noise.
+  - Unison of 1–7 voices with detune and stereo spread.
+  - Filter: LP / BP / HP at 12 or 24 dB, with key tracking and an ADSR.
+  - Amp ADSR, and an LFO that can target pitch, cutoff, amp or pan.
+  - Mono legato with glide, or up to 32-voice polyphony (oldest voice stolen first, released voices before held ones).
+  - Drive and stereo chorus.
+  - 9 factory presets.
+- **Drum sampler.**
+  - 16 pads laid out bottom-up like an MPC, and they flash when hit. The built-in 16-piece analog kit is synthesized on first use, so no sample files are needed.
+  - Per pad: level, pan, pitch (±24 st), decay, low-pass filter, reverse, mute and choke groups (the open and closed hats choke each other).
+  - Drop a file on a pad to load it. *Slice file to pads…* and *Slice Decomposer stem…* find the hits in a loop or stem and spread them over the pads.
+- **Step sequencer.** 16 or 32 steps per pad. Shift-click places an accent, and you can drag to paint. Swing is adjustable, and the tempo is shared with the DAW. *Send to DAW* makes a drum track with 4 bars of the pattern. *Bounce to DJ sampler* renders the loop onto a DJ sampler slot. *To library* and *WAV* are also available.
+- **Playing it.** The on-screen piano, USB MIDI keyboards (the DDJ controllers are ignored here) or the computer keyboard: A–; are the white keys and W E T Y U O P the black keys, Z / X change octave and C / V change velocity.
 
 ### Stem Decomposer screen
 
