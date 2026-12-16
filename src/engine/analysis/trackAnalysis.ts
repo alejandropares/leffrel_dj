@@ -1,3 +1,5 @@
+import { estimateKey } from './keyDetection';
+
 /**
  * Offline track analysis: 3-band waveform (for frequency-coloured RGB
  * waveforms) and tempo / beatgrid estimation. Pure functions so they run in
@@ -25,6 +27,8 @@ export interface BeatGrid {
 export interface TrackAnalysis {
   waveform: WaveformData;
   beatGrid: BeatGrid;
+  /** Musical key, Mixxx numbering (1..12 major C..B, 13..24 minor), null if unknown. */
+  key: number | null;
 }
 
 export const WAVEFORM_BINS_PER_SECOND = 150;
@@ -232,5 +236,5 @@ export function estimateBeatGrid(mono: Float32Array, sampleRate: number, minBpm 
 
 export function analyzeTrack(channels: Float32Array[], sampleRate: number): TrackAnalysis {
   const mono = toMono(channels);
-  return { waveform: computeWaveform(mono, sampleRate), beatGrid: estimateBeatGrid(mono, sampleRate) };
+  return { waveform: computeWaveform(mono, sampleRate), beatGrid: estimateBeatGrid(mono, sampleRate), key: estimateKey(mono, sampleRate) };
 }

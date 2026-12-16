@@ -12,7 +12,7 @@ export function DjWorkspace() {
       <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-auto">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <ControllerSwitcher />
-          <BeatFxPanel variant={controller === 'DDJ-FLX10' ? 'flx10' : 'flx4'} channels={controller === 'DDJ-FLX10' ? 4 : 2} />
+          <BeatFxPanel variant={controller === 'DDJ-FLX10' ? 'flx10' : 'flx4'} />
         </div>
         {controller === 'DDJ-FLX10' ? <DdjFlx10View /> : <DdjFlx4View />}
       </div>

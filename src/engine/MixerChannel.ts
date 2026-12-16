@@ -1,21 +1,31 @@
-import { crossfaderGains, eqKnobToDb, faderToGain, rampParam, trimKnobToGain } from './dsp';
+import { crossfaderGain, eqKnobToDb, faderToGain, rampParam, trimKnobToGain, type CrossfaderCurve } from './dsp';
 import { ColorFx, type ColorFxType } from './fx/ColorFx';
+import { InsertPoint } from './InsertPoint';
 import { MeterTap } from './MeterTap';
 import type { CrossfaderAssign } from './types';
 
 /**
- * One DJ mixer channel:
- *   input → trim → EQ (low/mid/high) → Sound Color FX ─┬→ fader → crossfader → output
- *                                                       ├→ cue (pre-fader) → cue bus
- *                                                       └→ meter (pre-fader, like Pioneer level LEDs)
+ * One DJ mixer channel. The deck feeds two buses: the FX "part" (the stems
+ * chosen with FX PART SELECT, or the whole track) and the "rest".
+ *
+ *   part → Sound Color FX → [part insert] ┐
+ *   rest ─────────────────────────────────┴→ trim → EQ (low/mid/high) → smart bass
+ *        ─┬→ cue (pre-fader) / meter (pre-fader, like Pioneer level LEDs)
+ *         └→ fader → crossfader → [post-fader insert] → output
+ *
+ * The Beat FX unit sits on the post-fader insert normally (echo tails survive
+ * a fader pull), or on the part insert when FX PART SELECT is active.
  */
 export class MixerChannel {
-  readonly input: GainNode;
+  readonly partIn: GainNode;
+  readonly restIn: GainNode;
   readonly output: GainNode;
   readonly cueSend: GainNode;
-  readonly beatFxSend: GainNode;
   readonly meter: MeterTap;
   readonly colorFx: ColorFx;
+  readonly partInsert: InsertPoint;
+  readonly postInsert: InsertPoint;
+  private readonly sum: GainNode;
   private readonly trim: GainNode;
   private readonly eqLow: BiquadFilterNode;
   private readonly eqMid: BiquadFilterNode;
@@ -27,17 +37,24 @@ export class MixerChannel {
 
   private faderValue = 1;
   private crossfaderPosition = 0.5;
+  private curve: CrossfaderCurve = 'smooth';
   private assign: CrossfaderAssign = 'THRU';
   /** Extra multiplier from Smart Fader automation. */
   private smartGain = 1;
-
   private readonly eqValues = { low: 0.5, mid: 0.5, high: 0.5 };
 
   constructor(
     private readonly ctx: AudioContext,
+    beatFxInput: AudioNode,
+    beatFxOutput: AudioNode,
     private eqKillDb = -26,
   ) {
-    this.input = ctx.createGain();
+    this.partIn = ctx.createGain();
+    this.restIn = ctx.createGain();
+    this.sum = ctx.createGain();
+    this.colorFx = new ColorFx(ctx);
+    this.partInsert = new InsertPoint(ctx, beatFxInput, beatFxOutput);
+    this.postInsert = new InsertPoint(ctx, beatFxInput, beatFxOutput);
     this.trim = ctx.createGain();
     this.eqLow = ctx.createBiquadFilter();
     this.eqLow.type = 'lowshelf';
@@ -52,21 +69,27 @@ export class MixerChannel {
     this.smartBass = ctx.createBiquadFilter();
     this.smartBass.type = 'lowshelf';
     this.smartBass.frequency.value = 220;
-    this.colorFx = new ColorFx(ctx);
     this.fader = ctx.createGain();
     this.xfader = ctx.createGain();
     this.output = ctx.createGain();
     this.cueSend = ctx.createGain();
     this.cueSend.gain.value = 0;
-    this.beatFxSend = ctx.createGain();
-    this.beatFxSend.gain.value = 0;
     this.meter = new MeterTap(ctx);
 
-    this.input.connect(this.trim).connect(this.eqLow).connect(this.eqMid).connect(this.eqHigh).connect(this.smartBass).connect(this.colorFx.input);
-    this.colorFx.output.connect(this.fader).connect(this.xfader).connect(this.output);
-    this.colorFx.output.connect(this.cueSend);
-    this.colorFx.output.connect(this.meter.input);
-    this.xfader.connect(this.beatFxSend);
+    this.partIn.connect(this.colorFx.input);
+    this.colorFx.output.connect(this.partInsert.input);
+    this.partInsert.output.connect(this.sum);
+    this.restIn.connect(this.sum);
+    const preFader = this.sum.connect(this.trim).connect(this.eqLow).connect(this.eqMid).connect(this.eqHigh).connect(this.smartBass);
+    preFader.connect(this.cueSend);
+    preFader.connect(this.meter.input);
+    preFader.connect(this.fader).connect(this.xfader).connect(this.postInsert.input);
+    this.postInsert.output.connect(this.output);
+  }
+
+  /** Mutes the deck when the hardware INPUT SELECT is switched away from the PC. */
+  setSourceEnabled(enabled: boolean): void {
+    rampParam(this.sum.gain, enabled ? 1 : 0, this.ctx);
   }
 
   setTrim(value: number): void {
@@ -102,6 +125,10 @@ export class MixerChannel {
     rampParam(this.fader.gain, faderToGain(value) * this.smartGain, this.ctx);
   }
 
+  get faderLevel(): number {
+    return this.faderValue;
+  }
+
   setSmartGain(gain: number): void {
     this.smartGain = gain;
     rampParam(this.fader.gain, faderToGain(this.faderValue) * gain, this.ctx);
@@ -116,10 +143,6 @@ export class MixerChannel {
     rampParam(this.cueSend.gain, enabled ? 1 : 0, this.ctx);
   }
 
-  setBeatFxSend(enabled: boolean): void {
-    rampParam(this.beatFxSend.gain, enabled ? 1 : 0, this.ctx);
-  }
-
   setCrossfaderAssign(assign: CrossfaderAssign): void {
     this.assign = assign;
     this.updateCrossfader();
@@ -130,11 +153,15 @@ export class MixerChannel {
     this.updateCrossfader();
   }
 
-  /** Gain this channel receives from the crossfader alone (used by Smart Fader). */
+  setCrossfaderCurve(curve: CrossfaderCurve): void {
+    this.curve = curve;
+    this.updateCrossfader();
+  }
+
+  /** Gain this channel receives from the crossfader alone. */
   get crossfaderGain(): number {
     if (this.assign === 'THRU') return 1;
-    const { a, b } = crossfaderGains(this.crossfaderPosition);
-    return this.assign === 'A' ? a : b;
+    return crossfaderGain(this.crossfaderPosition, this.assign, this.curve);
   }
 
   private updateCrossfader(): void {
@@ -145,4 +172,3 @@ export class MixerChannel {
     this.colorFx.setBpm(bpm);
   }
 }
-

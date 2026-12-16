@@ -1,6 +1,12 @@
 /**
  * Message protocol between the main thread (Deck / StemPlayer) and the
  * `deck-player` AudioWorkletProcessor. All positions are in seconds.
+ *
+ * The processor has two stereo outputs:
+ *   output 0  "part"  — stems selected by `fx-part` (all stems when none is selected)
+ *   output 1  "rest"  — every other stem
+ * so FX PART SELECT can send only the vocals / drums / instruments through
+ * the channel's effects.
  */
 
 export const DECK_PROCESSOR = 'deck-player';
@@ -31,10 +37,27 @@ export type DeckCommand =
   | { type: 'loop'; start: number; end: number }
   | { type: 'loop-exit' }
   | { type: 'stem-gain'; index: number; gain: number }
-  | { type: 'key-lock'; enabled: boolean };
+  | { type: 'key-lock'; enabled: boolean }
+  /** Key shift in semitones, independent of tempo. */
+  | { type: 'pitch'; semitones: number }
+  | { type: 'reverse'; enabled: boolean }
+  /** Slip mode: a shadow playhead keeps running underneath scratches, loops, reverse and hot-cue holds. */
+  | { type: 'slip'; enabled: boolean }
+  /** While held, the audible playhead may wander; on release it jumps to the shadow playhead. */
+  | { type: 'slip-hold'; active: boolean }
+  /** Which stems go to output 0 (true) vs output 1. `null` = all stems to output 0. */
+  | { type: 'fx-part'; mask: boolean[] | null };
 
 export type DeckEvent =
-  | { type: 'position'; position: number; playing: boolean; rate: number; contextTime: number }
+  | {
+      type: 'position';
+      position: number;
+      /** Shadow playhead while slipping (equals position otherwise). */
+      slipPosition: number;
+      playing: boolean;
+      rate: number;
+      contextTime: number;
+    }
   | { type: 'ended' }
   | { type: 'loaded'; duration: number };
 

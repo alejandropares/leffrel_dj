@@ -1,12 +1,15 @@
-import { clamp, createNoiseBuffer, createReverbImpulse, crushCurve, expMap, rampParam } from '../dsp';
+import { clamp, createNoiseBuffer, createReverbImpulse, crushCurve, DopplerPitchShifter, expMap, rampParam } from '../dsp';
 
 /**
  * Per-channel Sound Color FX, modelled on the Pioneer DDJ CFX set. One knob:
  * 0.5 is off; turning left/right applies the effect with a low-pass / high-pass
  * flavour respectively, growing in depth toward either end.
  */
-export type ColorFxType = 'filter' | 'space' | 'dub-echo' | 'sweep' | 'noise' | 'crush' | 'smart';
+export type ColorFxType = 'filter' | 'space' | 'dub-echo' | 'sweep' | 'noise' | 'crush' | 'pitch' | 'smart';
+/** The FLX4's rekordbox set (selectable in the UI). */
 export const COLOR_FX_TYPES: readonly ColorFxType[] = ['space', 'dub-echo', 'sweep', 'noise', 'crush', 'filter'];
+/** The FLX10's SOUND COLOR FX buttons. */
+export const FLX10_COLOR_FX_TYPES: readonly ColorFxType[] = ['space', 'dub-echo', 'crush', 'pitch', 'noise', 'filter'];
 
 export class ColorFx {
   readonly input: GainNode;
@@ -29,6 +32,9 @@ export class ColorFx {
   // Crush
   private readonly crusher: WaveShaperNode;
   private readonly crushWet: GainNode;
+  // Pitch
+  private readonly pitch: DopplerPitchShifter;
+  private readonly pitchWet: GainNode;
 
   private type: ColorFxType = 'filter';
   private knob = 0.5;
@@ -74,6 +80,12 @@ export class ColorFx {
     this.crushWet.gain.value = 0;
     this.input.connect(this.crusher).connect(this.crushWet).connect(this.output);
 
+    this.pitch = new DopplerPitchShifter(ctx);
+    this.pitchWet = ctx.createGain();
+    this.pitchWet.gain.value = 0;
+    this.input.connect(this.pitch.input);
+    this.pitch.output.connect(this.pitchWet).connect(this.output);
+
     this.apply();
   }
 
@@ -107,6 +119,7 @@ export class ColorFx {
     let delayWet = 0;
     let noiseLevel = 0;
     let crushWet = 0;
+    let pitchWet = 0;
     let dryLevel = 1;
 
     if (depth > 0) {
@@ -163,6 +176,12 @@ export class ColorFx {
           delayWet = depth * 0.6;
           break;
         }
+        case 'pitch':
+          // Left: down to −1 octave, right: up to +1 octave; replaces the dry signal.
+          this.pitch.setRatio(Math.pow(2, (left ? -1 : 1) * depth));
+          pitchWet = 1;
+          dryLevel = 0;
+          break;
         case 'crush':
           this.crusher.curve = crushCurve(Math.max(2, Math.round(64 * Math.pow(1 - depth, 2))));
           crushWet = depth;
@@ -182,5 +201,6 @@ export class ColorFx {
     if (delayWet === 0) rampParam(this.delayFeedback.gain, 0, ctx, 0.3);
     rampParam(this.noiseGain.gain, noiseLevel, ctx);
     rampParam(this.crushWet.gain, crushWet, ctx);
+    rampParam(this.pitchWet.gain, pitchWet, ctx);
   }
 }

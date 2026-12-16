@@ -1,0 +1,8169 @@
+{
+ "source": "AlphaTheta \"DDJ-FLX10 MIDI message list\" E1 as transcribed by openwave-studio/opendj (Pioneer DDJ-FLX10.opendj-device); base codes cross-checked against alex-foster-personal/opendj layout.json; hardwareTested = address also used by the hardware-tested Veezuhz Mixxx mapping",
+ "inputs": [
+  {
+   "id": "deck1.play",
+   "kind": "note",
+   "status": 144,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.cue",
+   "kind": "note",
+   "status": 144,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.part_drums",
+   "kind": "note",
+   "status": 144,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.part_vocal",
+   "kind": "note",
+   "status": 144,
+   "data1": 14,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.part_inst",
+   "kind": "note",
+   "status": 144,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.in",
+   "kind": "note",
+   "status": 144,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.out",
+   "kind": "note",
+   "status": 144,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.in.in_a_loop",
+   "kind": "note",
+   "status": 144,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.out.in_a_loop",
+   "kind": "note",
+   "status": 144,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.exit",
+   "kind": "note",
+   "status": 144,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip_rev",
+   "kind": "note",
+   "status": 144,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.xfader_assign",
+   "kind": "note",
+   "status": 144,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch1.xfader_assign.b",
+   "kind": "note",
+   "status": 144,
+   "data1": 24,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync.long_press",
+   "kind": "note",
+   "status": 144,
+   "data1": 26,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.hotcue",
+   "kind": "note",
+   "status": 144,
+   "data1": 27,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch1.xfader_assign.thru",
+   "kind": "note",
+   "status": 144,
+   "data1": 29,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.padfx",
+   "kind": "note",
+   "status": 144,
+   "data1": 30,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.beatjump",
+   "kind": "note",
+   "status": 144,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.sampler",
+   "kind": "note",
+   "status": 144,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.quantize",
+   "kind": "note",
+   "status": 144,
+   "data1": 53,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.touch",
+   "kind": "note",
+   "status": 144,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip_rev.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 56,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch1.cue.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 57,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.deck",
+   "kind": "note",
+   "status": 144,
+   "data1": 60,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_l.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 61,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.call_r.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 62,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 63,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip",
+   "kind": "note",
+   "status": 144,
+   "data1": 64,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.tempo_reset",
+   "kind": "note",
+   "status": 144,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.play.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 71,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.cue.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 72,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.in.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 76,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.out.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 77,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.exit.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_l",
+   "kind": "note",
+   "status": 144,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.fader.fader_start_cue",
+   "kind": "note",
+   "status": 144,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_r",
+   "kind": "note",
+   "status": 144,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.cue",
+   "kind": "note",
+   "status": 144,
+   "data1": 84,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync",
+   "kind": "note",
+   "status": 144,
+   "data1": 88,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 92,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch1.fader.fader_start_sync",
+   "kind": "note",
+   "status": 144,
+   "data1": 93,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jump_back",
+   "kind": "note",
+   "status": 144,
+   "data1": 94,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd",
+   "kind": "note",
+   "status": 144,
+   "data1": 95,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.tempo_reset.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 96,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_back.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 97,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 98,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 100,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync",
+   "kind": "note",
+   "status": 144,
+   "data1": 101,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.fader.fader_start_play",
+   "kind": "note",
+   "status": 144,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.shift_touch",
+   "kind": "note",
+   "status": 144,
+   "data1": 103,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.quantize.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 104,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.hotcue.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 105,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.padfx.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 107,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.beatjump.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 109,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.sampler.shift",
+   "kind": "note",
+   "status": 144,
+   "data1": 111,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jump_back.long_press",
+   "kind": "note",
+   "status": 144,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd.long_press",
+   "kind": "note",
+   "status": 144,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync.long_press",
+   "kind": "note",
+   "status": 144,
+   "data1": 120,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.play",
+   "kind": "note",
+   "status": 145,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.cue",
+   "kind": "note",
+   "status": 145,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.part_drums",
+   "kind": "note",
+   "status": 145,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.part_vocal",
+   "kind": "note",
+   "status": 145,
+   "data1": 14,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.part_inst",
+   "kind": "note",
+   "status": 145,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.in",
+   "kind": "note",
+   "status": 145,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.out",
+   "kind": "note",
+   "status": 145,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.in.in_a_loop",
+   "kind": "note",
+   "status": 145,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.out.in_a_loop",
+   "kind": "note",
+   "status": 145,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.exit",
+   "kind": "note",
+   "status": 145,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip_rev",
+   "kind": "note",
+   "status": 145,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.xfader_assign",
+   "kind": "note",
+   "status": 145,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch2.xfader_assign.b",
+   "kind": "note",
+   "status": 145,
+   "data1": 24,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync.long_press",
+   "kind": "note",
+   "status": 145,
+   "data1": 26,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.hotcue",
+   "kind": "note",
+   "status": 145,
+   "data1": 27,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch2.xfader_assign.thru",
+   "kind": "note",
+   "status": 145,
+   "data1": 29,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.padfx",
+   "kind": "note",
+   "status": 145,
+   "data1": 30,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.beatjump",
+   "kind": "note",
+   "status": 145,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.sampler",
+   "kind": "note",
+   "status": 145,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.quantize",
+   "kind": "note",
+   "status": 145,
+   "data1": 53,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.touch",
+   "kind": "note",
+   "status": 145,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip_rev.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 56,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch2.cue.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 57,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.deck",
+   "kind": "note",
+   "status": 145,
+   "data1": 60,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_l.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 61,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.call_r.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 62,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 63,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip",
+   "kind": "note",
+   "status": 145,
+   "data1": 64,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.tempo_reset",
+   "kind": "note",
+   "status": 145,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.play.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 71,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.cue.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 72,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.in.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 76,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.out.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 77,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.exit.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_l",
+   "kind": "note",
+   "status": 145,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.fader.fader_start_cue",
+   "kind": "note",
+   "status": 145,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_r",
+   "kind": "note",
+   "status": 145,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.cue",
+   "kind": "note",
+   "status": 145,
+   "data1": 84,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync",
+   "kind": "note",
+   "status": 145,
+   "data1": 88,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 92,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch2.fader.fader_start_sync",
+   "kind": "note",
+   "status": 145,
+   "data1": 93,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jump_back",
+   "kind": "note",
+   "status": 145,
+   "data1": 94,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd",
+   "kind": "note",
+   "status": 145,
+   "data1": 95,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.tempo_reset.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 96,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_back.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 97,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 98,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 100,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync",
+   "kind": "note",
+   "status": 145,
+   "data1": 101,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.fader.fader_start_play",
+   "kind": "note",
+   "status": 145,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.shift_touch",
+   "kind": "note",
+   "status": 145,
+   "data1": 103,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.quantize.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 104,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.hotcue.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 105,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.padfx.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 107,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.beatjump.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 109,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.sampler.shift",
+   "kind": "note",
+   "status": 145,
+   "data1": 111,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jump_back.long_press",
+   "kind": "note",
+   "status": 145,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd.long_press",
+   "kind": "note",
+   "status": 145,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync.long_press",
+   "kind": "note",
+   "status": 145,
+   "data1": 120,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.play.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.cue.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.part_drums.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.part_vocal.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 14,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.part_inst.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.in.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.out.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.in.deck_3_in_a_loop",
+   "kind": "note",
+   "status": 146,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.out.deck_3_in_a_loop",
+   "kind": "note",
+   "status": 146,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.exit.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip_rev.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.xfader_assign",
+   "kind": "note",
+   "status": 146,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch3.xfader_assign.b",
+   "kind": "note",
+   "status": 146,
+   "data1": 24,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync.deck_3_long_press",
+   "kind": "note",
+   "status": 146,
+   "data1": 26,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.hotcue.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 27,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch3.xfader_assign.thru",
+   "kind": "note",
+   "status": 146,
+   "data1": 29,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.padfx.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 30,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.beatjump.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.sampler.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.quantize.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 53,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_touch",
+   "kind": "note",
+   "status": 146,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip_rev.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 56,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch3.cue.shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 57,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.deck.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 60,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_l.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 61,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.call_r.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 62,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.shift.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 63,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.slip.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 64,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.tempo_reset.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.play.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 71,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.cue.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 72,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.in.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 76,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.out.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 77,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.exit.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_l.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.fader.fader_start_cue",
+   "kind": "note",
+   "status": 146,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.call_r.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.cue",
+   "kind": "note",
+   "status": 146,
+   "data1": 84,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 88,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 92,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch3.fader.fader_start_sync",
+   "kind": "note",
+   "status": 146,
+   "data1": 93,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jump_back.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 94,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 95,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.tempo_reset.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 96,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_back.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 97,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 98,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 100,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.key_sync.deck_3",
+   "kind": "note",
+   "status": 146,
+   "data1": 101,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.fader.fader_start_play",
+   "kind": "note",
+   "status": 146,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_shift_touch",
+   "kind": "note",
+   "status": 146,
+   "data1": 103,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.quantize.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 104,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.hotcue.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 105,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.padmode.padfx.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 107,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.beatjump.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 109,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.padmode.sampler.deck_3_shift",
+   "kind": "note",
+   "status": 146,
+   "data1": 111,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jump_back.deck_3_long_press",
+   "kind": "note",
+   "status": 146,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jump_fwd.deck_3_long_press",
+   "kind": "note",
+   "status": 146,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.sync.deck_3_long_press",
+   "kind": "note",
+   "status": 146,
+   "data1": 120,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.play.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.cue.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.part_drums.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.part_vocal.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 14,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.part_inst.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.in.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.out.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.in.deck_4_in_a_loop",
+   "kind": "note",
+   "status": 147,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.out.deck_4_in_a_loop",
+   "kind": "note",
+   "status": 147,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.exit.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip_rev.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.xfader_assign",
+   "kind": "note",
+   "status": 147,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch4.xfader_assign.b",
+   "kind": "note",
+   "status": 147,
+   "data1": 24,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync.deck_4_long_press",
+   "kind": "note",
+   "status": 147,
+   "data1": 26,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.hotcue.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 27,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch4.xfader_assign.thru",
+   "kind": "note",
+   "status": 147,
+   "data1": 29,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.padfx.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 30,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.beatjump.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.sampler.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.quantize.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 53,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_touch",
+   "kind": "note",
+   "status": 147,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip_rev.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 56,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch4.cue.shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 57,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.deck.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 60,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_l.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 61,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.call_r.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 62,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.shift.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 63,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.slip.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 64,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.tempo_reset.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.play.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 71,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.cue.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 72,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.in.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 76,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.out.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 77,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.exit.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_l.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.fader.fader_start_cue",
+   "kind": "note",
+   "status": 147,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.call_r.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.cue",
+   "kind": "note",
+   "status": 147,
+   "data1": 84,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 88,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 92,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.ch4.fader.fader_start_sync",
+   "kind": "note",
+   "status": 147,
+   "data1": 93,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jump_back.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 94,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 95,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.tempo_reset.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 96,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_back.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 97,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 98,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 100,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.key_sync.deck_4",
+   "kind": "note",
+   "status": 147,
+   "data1": 101,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.fader.fader_start_play",
+   "kind": "note",
+   "status": 147,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_shift_touch",
+   "kind": "note",
+   "status": 147,
+   "data1": 103,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.quantize.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 104,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.hotcue.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 105,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.padmode.padfx.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 107,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.beatjump.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 109,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.padmode.sampler.deck_4_shift",
+   "kind": "note",
+   "status": 147,
+   "data1": 111,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jump_back.deck_4_long_press",
+   "kind": "note",
+   "status": 147,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jump_fwd.deck_4_long_press",
+   "kind": "note",
+   "status": 147,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.sync.deck_4_long_press",
+   "kind": "note",
+   "status": 147,
+   "data1": 120,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "fx_ch",
+   "kind": "note",
+   "status": 148,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.ch2",
+   "kind": "note",
+   "status": 148,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.ch3",
+   "kind": "note",
+   "status": 148,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.ch4",
+   "kind": "note",
+   "status": 148,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.master",
+   "kind": "note",
+   "status": 148,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.mic",
+   "kind": "note",
+   "status": 148,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_ch.sampler",
+   "kind": "note",
+   "status": 148,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select",
+   "kind": "note",
+   "status": 148,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.echo",
+   "kind": "note",
+   "status": 148,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.mt_delay",
+   "kind": "note",
+   "status": 148,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.spiral",
+   "kind": "note",
+   "status": 148,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.reverb",
+   "kind": "note",
+   "status": 148,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.trans",
+   "kind": "note",
+   "status": 148,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.enigma_jet",
+   "kind": "note",
+   "status": 148,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.flanger",
+   "kind": "note",
+   "status": 148,
+   "data1": 39,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.phaser",
+   "kind": "note",
+   "status": 148,
+   "data1": 40,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.stretch",
+   "kind": "note",
+   "status": 148,
+   "data1": 41,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.slip_roll",
+   "kind": "note",
+   "status": 148,
+   "data1": 42,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.roll",
+   "kind": "note",
+   "status": 148,
+   "data1": 43,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.mobius_saw",
+   "kind": "note",
+   "status": 148,
+   "data1": 44,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_select.mobius_tri",
+   "kind": "note",
+   "status": 148,
+   "data1": 45,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "fx_on.shift",
+   "kind": "note",
+   "status": 148,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "fx_on.state",
+   "kind": "note",
+   "status": 148,
+   "data1": 70,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "fx_on",
+   "kind": "note",
+   "status": 148,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "beat_l",
+   "kind": "note",
+   "status": 148,
+   "data1": 74,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "beat_r",
+   "kind": "note",
+   "status": 148,
+   "data1": 75,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "beat_l.shift",
+   "kind": "note",
+   "status": 148,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "beat_r.shift",
+   "kind": "note",
+   "status": 148,
+   "data1": 107,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_space",
+   "kind": "note",
+   "status": 150,
+   "data1": 0,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_decho",
+   "kind": "note",
+   "status": 150,
+   "data1": 1,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_crush",
+   "kind": "note",
+   "status": 150,
+   "data1": 2,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_pitch",
+   "kind": "note",
+   "status": 150,
+   "data1": 3,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_noise",
+   "kind": "note",
+   "status": 150,
+   "data1": 4,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_filter",
+   "kind": "note",
+   "status": 150,
+   "data1": 5,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "cfx_space.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 8,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_decho.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 9,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_crush.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 10,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_pitch.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 11,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_noise.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 12,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "cfx_filter.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "load_1",
+   "kind": "note",
+   "status": 150,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "load_2",
+   "kind": "note",
+   "status": 150,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "load_3",
+   "kind": "note",
+   "status": 150,
+   "data1": 72,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "load_4",
+   "kind": "note",
+   "status": 150,
+   "data1": 73,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.xfader.fader_start_right",
+   "kind": "note",
+   "status": 150,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.xfader.fader_start_left",
+   "kind": "note",
+   "status": 150,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.xfader.fader_start_from_right",
+   "kind": "note",
+   "status": 150,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.xfader.fader_start_from_left",
+   "kind": "note",
+   "status": 150,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "load_1.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 93,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "load_3.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 94,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "master_cue.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 98,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "master_cue",
+   "kind": "note",
+   "status": 150,
+   "data1": 99,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "browse.back",
+   "kind": "note",
+   "status": 150,
+   "data1": 101,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "browse.back.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 102,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "browse.view.long_press",
+   "kind": "note",
+   "status": 150,
+   "data1": 103,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "browse.view.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 104,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "load_2.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 109,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "load_4.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 111,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "browse.view",
+   "kind": "note",
+   "status": 150,
+   "data1": 122,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.deck.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 124,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.deck.shift",
+   "kind": "note",
+   "status": 150,
+   "data1": 125,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1",
+   "kind": "note",
+   "status": 151,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2",
+   "kind": "note",
+   "status": 151,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3",
+   "kind": "note",
+   "status": 151,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4",
+   "kind": "note",
+   "status": 151,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5",
+   "kind": "note",
+   "status": 151,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6",
+   "kind": "note",
+   "status": 151,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7",
+   "kind": "note",
+   "status": 151,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8",
+   "kind": "note",
+   "status": 151,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 8,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 9,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 10,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 13,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 14,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.slicer",
+   "kind": "note",
+   "status": 151,
+   "data1": 15,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.pad_fx_1",
+   "kind": "note",
+   "status": 151,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 24,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 25,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 26,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 27,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 28,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 29,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 30,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.freeze",
+   "kind": "note",
+   "status": 151,
+   "data1": 31,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.beat_jump",
+   "kind": "note",
+   "status": 151,
+   "data1": 39,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.sampler",
+   "kind": "note",
+   "status": 151,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.keyboard",
+   "kind": "note",
+   "status": 151,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.pad_fx_2",
+   "kind": "note",
+   "status": 151,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.beat_loop",
+   "kind": "note",
+   "status": 151,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.key_shift",
+   "kind": "note",
+   "status": 151,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 120,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 121,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 122,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 123,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 124,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 125,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 126,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.loop_roll",
+   "kind": "note",
+   "status": 151,
+   "data1": 127,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.hot_cue_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.pad_fx_1_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 38,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.beat_jump_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 39,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.sampler_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.keyboard_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.pad_fx_2_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.beat_loop_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.key_shift_shift",
+   "kind": "note",
+   "status": 152,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1",
+   "kind": "note",
+   "status": 153,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2",
+   "kind": "note",
+   "status": 153,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3",
+   "kind": "note",
+   "status": 153,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4",
+   "kind": "note",
+   "status": 153,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5",
+   "kind": "note",
+   "status": 153,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6",
+   "kind": "note",
+   "status": 153,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7",
+   "kind": "note",
+   "status": 153,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8",
+   "kind": "note",
+   "status": 153,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 8,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 9,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 10,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 13,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 14,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.slicer",
+   "kind": "note",
+   "status": 153,
+   "data1": 15,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.pad_fx_1",
+   "kind": "note",
+   "status": 153,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 24,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 25,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 26,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 27,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 28,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 29,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 30,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.freeze",
+   "kind": "note",
+   "status": 153,
+   "data1": 31,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.beat_jump",
+   "kind": "note",
+   "status": 153,
+   "data1": 39,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.sampler",
+   "kind": "note",
+   "status": 153,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.keyboard",
+   "kind": "note",
+   "status": 153,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.pad_fx_2",
+   "kind": "note",
+   "status": 153,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.beat_loop",
+   "kind": "note",
+   "status": 153,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.key_shift",
+   "kind": "note",
+   "status": 153,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 120,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 121,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 122,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 123,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 124,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 125,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 126,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.loop_roll",
+   "kind": "note",
+   "status": 153,
+   "data1": 127,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.hot_cue_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.pad_fx_1_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 38,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.beat_jump_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 39,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.sampler_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.keyboard_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.pad_fx_2_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.beat_loop_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.key_shift_shift",
+   "kind": "note",
+   "status": 154,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.deck_3_hot_cue",
+   "kind": "note",
+   "status": 155,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 8,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 9,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 10,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 13,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 14,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_slicer",
+   "kind": "note",
+   "status": 155,
+   "data1": 15,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.deck_3_pad_fx_1",
+   "kind": "note",
+   "status": 155,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 24,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 25,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 26,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 27,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 28,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 29,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 30,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_freeze",
+   "kind": "note",
+   "status": 155,
+   "data1": 31,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_beat_jump",
+   "kind": "note",
+   "status": 155,
+   "data1": 39,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_sampler",
+   "kind": "note",
+   "status": 155,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_keyboard",
+   "kind": "note",
+   "status": 155,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_pad_fx_2",
+   "kind": "note",
+   "status": 155,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_beat_loop",
+   "kind": "note",
+   "status": 155,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_key_shift",
+   "kind": "note",
+   "status": 155,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 120,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 121,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 122,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 123,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 124,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 125,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 126,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_loop_roll",
+   "kind": "note",
+   "status": 155,
+   "data1": 127,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad2.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad3.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad4.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad5.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad6.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad7.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad8.deck_3_hot_cue_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.pad1.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_pad_fx_1_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 38,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_beat_jump_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 39,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_sampler_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_keyboard_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_pad_fx_2_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_beat_loop_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad1.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad2.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad3.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad4.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad5.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad6.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad7.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.pad8.deck_3_key_shift_shift",
+   "kind": "note",
+   "status": 156,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.deck_4_hot_cue",
+   "kind": "note",
+   "status": 157,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 8,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 9,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 10,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 11,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 12,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 13,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 14,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_slicer",
+   "kind": "note",
+   "status": 157,
+   "data1": 15,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.deck_4_pad_fx_1",
+   "kind": "note",
+   "status": 157,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 24,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 25,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 26,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 27,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 28,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 29,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 30,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_freeze",
+   "kind": "note",
+   "status": 157,
+   "data1": 31,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_beat_jump",
+   "kind": "note",
+   "status": 157,
+   "data1": 39,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_sampler",
+   "kind": "note",
+   "status": 157,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.deck_4_keyboard",
+   "kind": "note",
+   "status": 157,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_pad_fx_2",
+   "kind": "note",
+   "status": 157,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_beat_loop",
+   "kind": "note",
+   "status": 157,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_key_shift",
+   "kind": "note",
+   "status": 157,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 120,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 121,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 122,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 123,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 124,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 125,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 126,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_loop_roll",
+   "kind": "note",
+   "status": 157,
+   "data1": 127,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 0,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad2.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 1,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad3.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 2,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad4.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 3,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad5.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 4,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad6.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 5,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad7.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 6,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad8.deck_4_hot_cue_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 7,
+   "ledOut": true,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.pad1.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 16,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 17,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 18,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 20,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 21,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 22,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_pad_fx_1_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 32,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 36,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 37,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 38,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_beat_jump_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 39,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 48,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 49,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 50,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 51,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 52,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 53,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 54,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_sampler_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 55,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 65,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 66,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 67,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 68,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 69,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 70,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_keyboard_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 71,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 80,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 81,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 82,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 83,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 84,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 85,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 86,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_pad_fx_2_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 87,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 96,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 97,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 98,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 99,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 100,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 101,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 102,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_beat_loop_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 103,
+   "ledOut": true,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad1.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 112,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad2.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 113,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad3.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 114,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad4.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 115,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad5.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 116,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad6.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 117,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad7.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 118,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.pad8.deck_4_key_shift_shift",
+   "kind": "note",
+   "status": 158,
+   "data1": 119,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.tempo",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 0,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.trim",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 4,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.hi",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 7,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.mid",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 11,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.low",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.fader",
+   "kind": "cc14",
+   "status": 176,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog",
+   "kind": "cc",
+   "status": 176,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.top",
+   "kind": "cc",
+   "status": 176,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.top_vinyl_off",
+   "kind": "cc",
+   "status": 176,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jog.shift_side",
+   "kind": "cc",
+   "status": 176,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.shift",
+   "kind": "cc",
+   "status": 176,
+   "data1": 41,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.tempo",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 0,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.trim",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 4,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.hi",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 7,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.mid",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 11,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.low",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.fader",
+   "kind": "cc14",
+   "status": 177,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog",
+   "kind": "cc",
+   "status": 177,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.top",
+   "kind": "cc",
+   "status": 177,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.top_vinyl_off",
+   "kind": "cc",
+   "status": 177,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jog.shift_side",
+   "kind": "cc",
+   "status": 177,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.shift",
+   "kind": "cc",
+   "status": 177,
+   "data1": 41,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.tempo.deck_3",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 0,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.trim",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 4,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.hi",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 7,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.mid",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 11,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.low",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.fader",
+   "kind": "cc14",
+   "status": 178,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_side",
+   "kind": "cc",
+   "status": 178,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_top",
+   "kind": "cc",
+   "status": 178,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_top_vinyl_off",
+   "kind": "cc",
+   "status": 178,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck1.jog.deck_3_shift_side",
+   "kind": "cc",
+   "status": 178,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck1.jog.deck_3_shift",
+   "kind": "cc",
+   "status": 178,
+   "data1": 41,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.tempo.deck_4",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 0,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.trim",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 4,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.hi",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 7,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.mid",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 11,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.low",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 15,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.fader",
+   "kind": "cc14",
+   "status": 179,
+   "data1": 19,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_side",
+   "kind": "cc",
+   "status": 179,
+   "data1": 33,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_top",
+   "kind": "cc",
+   "status": 179,
+   "data1": 34,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_top_vinyl_off",
+   "kind": "cc",
+   "status": 179,
+   "data1": 35,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "deck2.jog.deck_4_shift_side",
+   "kind": "cc",
+   "status": 179,
+   "data1": 38,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "deck2.jog.deck_4_shift",
+   "kind": "cc",
+   "status": 179,
+   "data1": 41,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "fx_level",
+   "kind": "cc14",
+   "status": 180,
+   "data1": 2,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.master",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 8,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.booth",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 9,
+   "ledOut": false,
+   "hardwareTested": false
+  },
+  {
+   "id": "mixer.phones.mix",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 12,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.phones.level",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 13,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch1.filter",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 23,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch2.filter",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 24,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch3.filter",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 25,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.ch4.filter",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 26,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "mixer.xfader",
+   "kind": "cc14",
+   "status": 182,
+   "data1": 31,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "browse.knob",
+   "kind": "cc",
+   "status": 182,
+   "data1": 64,
+   "ledOut": false,
+   "hardwareTested": true
+  },
+  {
+   "id": "browse.knob.shift",
+   "kind": "cc",
+   "status": 182,
+   "data1": 100,
+   "ledOut": false,
+   "hardwareTested": true
+  }
+ ],
+ "layoutBaseCodes": {
+  "B1": {
+   "label": "BROWSE",
+   "type": "cc",
+   "channel": 6,
+   "data1": 64
+  },
+  "B2": {
+   "label": "BACK",
+   "type": "note",
+   "channel": 6,
+   "data1": 101
+  },
+  "B3": {
+   "label": "VIEW",
+   "type": "note",
+   "channel": 6,
+   "data1": 122
+  },
+  "D1": {
+   "label": "PLAY/PAUSE",
+   "type": "note",
+   "channel": 0,
+   "data1": 11
+  },
+  "D2": {
+   "label": "CUE",
+   "type": "note",
+   "channel": 0,
+   "data1": 12
+  },
+  "D3": {
+   "label": "JOG",
+   "type": "cc",
+   "channel": 0,
+   "data1": 34
+  },
+  "D4": {
+   "label": "TEMPO",
+   "type": "cc",
+   "channel": 0,
+   "data1": 0
+  },
+  "D5": {
+   "label": "DECK SELECT",
+   "type": "note",
+   "channel": 2,
+   "data1": 114
+  },
+  "D6": {
+   "label": "BEAT SYNC",
+   "type": "note",
+   "channel": 0,
+   "data1": 88
+  },
+  "D7": {
+   "label": "TEMPO RESET",
+   "type": "note",
+   "channel": 0,
+   "data1": 65
+  },
+  "D8": {
+   "label": "KEY SYNC",
+   "type": "note",
+   "channel": 0,
+   "data1": 101
+  },
+  "D9": {
+   "label": "ACTIVE PART DRUMS",
+   "type": "note",
+   "channel": 0,
+   "data1": 13
+  },
+  "D10": {
+   "label": "ACTIVE PART VOCAL",
+   "type": "note",
+   "channel": 0,
+   "data1": 14
+  },
+  "D11": {
+   "label": "ACTIVE PART INST",
+   "type": "note",
+   "channel": 0,
+   "data1": 15
+  },
+  "D12": {
+   "label": "CUE/LOOP CALL <",
+   "type": "note",
+   "channel": 0,
+   "data1": 81
+  },
+  "D13": {
+   "label": "CUE/LOOP CALL >",
+   "type": "note",
+   "channel": 0,
+   "data1": 83
+  },
+  "D14": {
+   "label": "LOOP IN / 1/2X",
+   "type": "note",
+   "channel": 0,
+   "data1": 16
+  },
+  "D15": {
+   "label": "LOOP OUT / 2X",
+   "type": "note",
+   "channel": 0,
+   "data1": 17
+  },
+  "D16": {
+   "label": "4 BEAT / EXIT",
+   "type": "note",
+   "channel": 0,
+   "data1": 20
+  },
+  "D17": {
+   "label": "MIX POINT SELECT <",
+   "type": "note",
+   "channel": 0,
+   "data1": 89
+  },
+  "D18": {
+   "label": "MIX POINT SELECT >",
+   "type": "note",
+   "channel": 0,
+   "data1": 90
+  },
+  "D19": {
+   "label": "MIX POINT LINK",
+   "type": "note",
+   "channel": 0,
+   "data1": 74
+  },
+  "D20": {
+   "label": "SLIP REVERSE",
+   "type": "note",
+   "channel": 0,
+   "data1": 21
+  },
+  "D21": {
+   "label": "QUANTIZE",
+   "type": "note",
+   "channel": 0,
+   "data1": 53
+  },
+  "D22": {
+   "label": "SLIP",
+   "type": "note",
+   "channel": 0,
+   "data1": 64
+  },
+  "D23": {
+   "label": "BEAT JUMP <",
+   "type": "note",
+   "channel": 0,
+   "data1": 94
+  },
+  "D24": {
+   "label": "BEAT JUMP >",
+   "type": "note",
+   "channel": 0,
+   "data1": 95
+  },
+  "D25": {
+   "label": "SHIFT",
+   "type": "note",
+   "channel": 0,
+   "data1": 63
+  },
+  "F1": {
+   "label": "COLOR FX",
+   "type": "cc",
+   "channel": 6,
+   "data1": 23
+  },
+  "F2": {
+   "label": "SCF SPACE",
+   "type": "note",
+   "channel": 6,
+   "data1": 0
+  },
+  "F3": {
+   "label": "SCF D.ECHO",
+   "type": "note",
+   "channel": 6,
+   "data1": 1
+  },
+  "F4": {
+   "label": "SCF CRUSH",
+   "type": "note",
+   "channel": 6,
+   "data1": 2
+  },
+  "F5": {
+   "label": "SCF PITCH",
+   "type": "note",
+   "channel": 6,
+   "data1": 3
+  },
+  "F6": {
+   "label": "SCF NOISE",
+   "type": "note",
+   "channel": 6,
+   "data1": 4
+  },
+  "F7": {
+   "label": "SCF FILTER",
+   "type": "note",
+   "channel": 6,
+   "data1": 5
+  },
+  "F8": {
+   "label": "FX PART VOCAL",
+   "type": "note",
+   "channel": 6,
+   "data1": 27
+  },
+  "F9": {
+   "label": "FX PART DRUMS",
+   "type": "note",
+   "channel": 6,
+   "data1": 28
+  },
+  "F10": {
+   "label": "FX PART INST",
+   "type": "note",
+   "channel": 6,
+   "data1": 29
+  },
+  "F11": {
+   "label": "BEAT <",
+   "type": "note",
+   "channel": 4,
+   "data1": 74
+  },
+  "F12": {
+   "label": "BEAT >",
+   "type": "note",
+   "channel": 4,
+   "data1": 75
+  },
+  "F13": {
+   "label": "BEAT FX SELECT",
+   "type": "note",
+   "channel": 4,
+   "data1": 32
+  },
+  "F14": {
+   "label": "BEAT FX CH SELECT",
+   "type": "note",
+   "channel": 4,
+   "data1": 16
+  },
+  "F15": {
+   "label": "LEVEL/DEPTH",
+   "type": "cc",
+   "channel": 4,
+   "data1": 2
+  },
+  "F16": {
+   "label": "BEAT FX ON/OFF",
+   "type": "note",
+   "channel": 4,
+   "data1": 71
+  },
+  "M1": {
+   "label": "CROSSFADER",
+   "type": "cc",
+   "channel": 6,
+   "data1": 31
+  },
+  "M2": {
+   "label": "CH FADER",
+   "type": "cc",
+   "channel": 0,
+   "data1": 19
+  },
+  "M3": {
+   "label": "TRIM",
+   "type": "cc",
+   "channel": 0,
+   "data1": 4
+  },
+  "M4": {
+   "label": "EQ HI",
+   "type": "cc",
+   "channel": 0,
+   "data1": 7
+  },
+  "M5": {
+   "label": "EQ MID",
+   "type": "cc",
+   "channel": 0,
+   "data1": 11
+  },
+  "M6": {
+   "label": "EQ LOW",
+   "type": "cc",
+   "channel": 0,
+   "data1": 15
+  },
+  "M7": {
+   "label": "CH CUE",
+   "type": "note",
+   "channel": 0,
+   "data1": 84
+  },
+  "M8": {
+   "label": "MASTER LEVEL",
+   "type": "cc",
+   "channel": 6,
+   "data1": 8
+  },
+  "M9": {
+   "label": "MASTER CUE",
+   "type": "note",
+   "channel": 6,
+   "data1": 99
+  },
+  "M10": {
+   "label": "BOOTH LEVEL",
+   "type": "cc",
+   "channel": 6,
+   "data1": 9
+  },
+  "M11": {
+   "label": "CROSSFADER ASSIGN",
+   "type": "note",
+   "channel": 0,
+   "data1": 22
+  },
+  "M12": {
+   "label": "HEADPHONES MIX",
+   "type": "cc",
+   "channel": 6,
+   "data1": 12
+  },
+  "M13": {
+   "label": "HEADPHONES LEVEL",
+   "type": "cc",
+   "channel": 6,
+   "data1": 13
+  },
+  "M14": {
+   "label": "MIC EQ HI",
+   "type": "cc",
+   "channel": 6,
+   "data1": 7
+  },
+  "M15": {
+   "label": "MIC EQ LOW",
+   "type": "cc",
+   "channel": 6,
+   "data1": 15
+  },
+  "M16": {
+   "label": "LINE/PHONO CH3/4",
+   "type": "note",
+   "channel": 2,
+   "data1": 70
+  },
+  "M17": {
+   "label": "INPUT SELECT",
+   "type": "note",
+   "channel": 0,
+   "data1": 85
+  },
+  "M18": {
+   "label": "MIC SWITCH",
+   "type": "note",
+   "channel": 6,
+   "data1": 106
+  },
+  "M19": {
+   "label": "SAMPLER CUE",
+   "type": "note",
+   "channel": 6,
+   "data1": 105
+  },
+  "M20": {
+   "label": "SAMPLER VOL",
+   "type": "cc",
+   "channel": 6,
+   "data1": 3
+  },
+  "M22": {
+   "label": "CH LEVEL METER",
+   "type": "cc",
+   "channel": 0,
+   "data1": 2
+  },
+  "P1": {
+   "label": "PAD 1",
+   "type": "note",
+   "channel": 7,
+   "data1": 0
+  },
+  "P2": {
+   "label": "PAD 2",
+   "type": "note",
+   "channel": 7,
+   "data1": 1
+  },
+  "P3": {
+   "label": "PAD 3",
+   "type": "note",
+   "channel": 7,
+   "data1": 2
+  },
+  "P4": {
+   "label": "PAD 4",
+   "type": "note",
+   "channel": 7,
+   "data1": 3
+  },
+  "P5": {
+   "label": "PAD 5",
+   "type": "note",
+   "channel": 7,
+   "data1": 4
+  },
+  "P6": {
+   "label": "PAD 6",
+   "type": "note",
+   "channel": 7,
+   "data1": 5
+  },
+  "P7": {
+   "label": "PAD 7",
+   "type": "note",
+   "channel": 7,
+   "data1": 6
+  },
+  "P8": {
+   "label": "PAD 8",
+   "type": "note",
+   "channel": 7,
+   "data1": 7
+  },
+  "P9": {
+   "label": "HOT CUE MODE",
+   "type": "note",
+   "channel": 0,
+   "data1": 27
+  },
+  "P10": {
+   "label": "PAD FX 1 MODE",
+   "type": "note",
+   "channel": 0,
+   "data1": 30
+  },
+  "P11": {
+   "label": "BEAT JUMP MODE",
+   "type": "note",
+   "channel": 0,
+   "data1": 32
+  },
+  "P12": {
+   "label": "SAMPLER MODE",
+   "type": "note",
+   "channel": 0,
+   "data1": 34
+  },
+  "P13": {
+   "label": "PAGE <",
+   "type": "note",
+   "channel": 0,
+   "data1": 36
+  },
+  "P14": {
+   "label": "PAGE >",
+   "type": "note",
+   "channel": 0,
+   "data1": 44
+  }
+ }
+}

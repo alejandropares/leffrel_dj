@@ -1,23 +1,51 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AudioEngine } from '@/engine/AudioEngine';
-import { bindingId } from '@/midi/MidiControllerManager';
+import { bindingId, type RawMidiMessage } from '@/midi/MidiControllerManager';
 import { CONTROLLER_PROFILES, profileById, type ControllerModel } from '@/midi/profiles';
+import type { MappingSource } from '@/midi/types';
 import { notify } from '@/store/appStore';
 import { setControllerModel } from '@/store/controlRouter';
 import { useDjStore } from '@/store/djStore';
 
-const hex = (n: number) => `0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
+const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 
-/** Hardware selector dropdown plus MIDI status and a MIDI-learn table for correcting addresses. */
+const SOURCE_LABEL: Record<MappingSource, { text: string; className: string; title: string }> = {
+  'vendor-pdf': { text: 'vendor list', className: 'text-lime', title: "Read from Pioneer DJ / AlphaTheta's MIDI message list" },
+  'list-hw': { text: 'list + HW', className: 'text-lime', title: 'Official list, and used by a mapping tested on the hardware' },
+  list: { text: 'list', className: 'text-cyan', title: 'Official list (two transcriptions agree)' },
+  'list-single': { text: 'list (1 source)', className: 'text-amber', title: 'Official list, one transcription only' },
+  learned: { text: 'learned', className: 'text-magenta', title: 'Set with MIDI learn' },
+};
+
+function MidiMonitor() {
+  const [messages, setMessages] = useState<RawMidiMessage[]>([]);
+  useEffect(() => AudioEngine.get().midi.onRaw((m) => setMessages((prev) => [m, ...prev].slice(0, 40))), []);
+  return (
+    <div className="max-h-40 overflow-auto rounded bg-[#05060a] p-2 font-mono text-[10px]">
+      {messages.length === 0 && <span className="text-muted">Move a control on the controller…</span>}
+      {messages.map((m, i) => (
+        <div key={`${m.time}-${i}`} className={m.matched ? 'text-text' : 'text-amber'}>
+          {hex(m.status)} {hex(m.data1)} {hex(m.data2)} <span className="text-muted">ch{(m.status & 0x0f) + 1}</span>
+          {!m.matched && <span> — unmapped</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Hardware selector dropdown plus MIDI status, MIDI monitor and a MIDI-learn table. */
 export function ControllerSwitcher() {
   const controller = useDjStore((s) => s.controller);
   const midi = useDjStore((s) => s.midi);
-  const [showMap, setShowMap] = useState(false);
+  const [panel, setPanel] = useState<'none' | 'map' | 'monitor'>('none');
   const [learning, setLearning] = useState<string | null>(null);
+  const [filter, setFilter] = useState('');
   const [, force] = useState(0);
   const engine = AudioEngine.get();
   const profile = profileById(controller);
   const bindings = engine.midi.effectiveBindings(profile);
+  const counts = bindings.reduce<Record<string, number>>((acc, b) => ({ ...acc, [b.source]: (acc[b.source] ?? 0) + 1 }), {});
+  const shown = bindings.filter((b) => !filter || `${b.control} ${b.padMode ?? ''}`.toLowerCase().includes(filter.toLowerCase()));
 
   return (
     <div className="flex flex-col gap-2">
@@ -47,17 +75,33 @@ export function ControllerSwitcher() {
                 ? `MIDI error: ${midi.error}`
                 : `Virtual controller · ${midi.inputs.length} MIDI input${midi.inputs.length === 1 ? '' : 's'}`}
         </span>
-        <button className="text-[10px] text-muted underline-offset-2 hover:text-text hover:underline" onClick={() => setShowMap((v) => !v)}>
-          {showMap ? 'Hide MIDI map' : 'MIDI map & learn'}
+        <button className="text-[10px] text-muted hover:text-text" onClick={() => setPanel((p) => (p === 'map' ? 'none' : 'map'))}>
+          MIDI map
+        </button>
+        <button className="text-[10px] text-muted hover:text-text" onClick={() => setPanel((p) => (p === 'monitor' ? 'none' : 'monitor'))}>
+          Monitor
         </button>
       </div>
 
-      {showMap && (
-        <div className="max-h-64 overflow-auto rounded-lg bg-panel ring-1 ring-edge">
-          <div className="sticky top-0 flex items-center justify-between bg-panel px-3 py-1.5 text-[10px] text-muted">
-            <span>
-              {profile.name}: {bindings.filter((b) => b.verified).length}/{bindings.length} addresses verified. Click Learn, then move the control on your hardware.
+      {panel === 'monitor' && <MidiMonitor />}
+
+      {panel === 'map' && (
+        <div className="max-h-72 overflow-auto rounded-lg bg-panel ring-1 ring-edge">
+          <div className="sticky top-0 flex flex-wrap items-center gap-2 bg-panel px-3 py-1.5 text-[10px] text-muted">
+            <span className="max-w-xl">
+              {profile.name}: {bindings.length} bindings — {profile.provenance}.{' '}
+              {Object.entries(counts).map(([source, n]) => (
+                <span key={source} className={`mr-2 ${SOURCE_LABEL[source as MappingSource].className}`}>
+                  {n} {SOURCE_LABEL[source as MappingSource].text}
+                </span>
+              ))}
             </span>
+            <input
+              className="ml-auto w-32 rounded bg-panel-2 px-1.5 py-0.5 text-text ring-1 ring-edge"
+              placeholder="Filter…"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
             <button
               className="rounded px-2 py-0.5 ring-1 ring-edge hover:text-text"
               onClick={() => {
@@ -73,31 +117,35 @@ export function ControllerSwitcher() {
               <tr>
                 <th className="px-2 text-left">Control</th>
                 <th className="px-2 text-left">Deck</th>
-                <th className="px-2 text-left">Type</th>
-                <th className="px-2 text-left">Ch</th>
-                <th className="px-2 text-left">No.</th>
-                <th className="px-2 text-left">Status</th>
+                <th className="px-2 text-left">Message</th>
+                <th className="px-2 text-left">LED</th>
+                <th className="px-2 text-left">Source</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {bindings.map((b) => {
+              {shown.slice(0, 400).map((b) => {
                 const id = bindingId(b);
+                const status = (b.kind === 'note' ? 0x90 : 0xb0) | b.channel;
+                const src = SOURCE_LABEL[b.source];
                 return (
-                  <tr key={id} className="border-t border-edge/40">
+                  <tr key={`${id}-${b.channel}-${b.number}`} className="border-t border-edge/40">
                     <td className="px-2 py-0.5 text-text">
                       {b.control}
-                      {b.index !== undefined ? ` #${b.index}` : ''}
-                      {b.shift ? ' (shift)' : ''}
+                      {b.padMode ? ` ${b.padMode}` : ''}
+                      {b.index !== undefined ? ` #${b.index + 1}` : ''}
+                      {b.shift ? ' + SHIFT' : ''}
                     </td>
                     <td className="px-2">{b.deck !== undefined ? b.deck + 1 : '—'}</td>
-                    <td className="px-2">{b.kind === 'cc' ? `CC ${b.encoding}` : 'Note'}</td>
-                    <td className="px-2 font-mono">{b.channel + 1}</td>
                     <td className="px-2 font-mono">
-                      {hex(b.number)}
-                      {b.lsb !== undefined ? `/${hex(b.lsb)}` : ''}
+                      {hex(status)} {hex(b.number)}
+                      {b.lsb !== undefined ? ` / ${hex(status)} ${hex(b.lsb)}` : ''}
+                      {b.encoding !== 'button' && <span className="text-muted"> {b.encoding}</span>}
                     </td>
-                    <td className={`px-2 ${b.verified ? 'text-lime' : 'text-amber'}`}>{b.verified ? 'verified' : 'unverified'}</td>
+                    <td className="px-2 font-mono text-muted">{b.led ? (b.led.number !== undefined ? hex(b.led.number) : b.led.kind === 'rgb' ? 'RGB' : '●') : ''}</td>
+                    <td className={`px-2 ${src.className}`} title={src.title}>
+                      {src.text}
+                    </td>
                     <td className="px-2">
                       <button
                         className={`rounded px-1.5 ${learning === id ? 'bg-amber text-bg' : 'ring-1 ring-edge hover:text-text'}`}
@@ -106,7 +154,7 @@ export function ControllerSwitcher() {
                           setLearning(id);
                           const override = await engine.midi.learn(profile, b);
                           setLearning(null);
-                          notify('success', `Learned ${b.control} → ${override.kind.toUpperCase()} ch${override.channel + 1} ${hex(override.number)}`);
+                          notify('success', `Learned ${b.control} → ${override.kind.toUpperCase()} ch${override.channel + 1} 0x${hex(override.number)}`);
                         }}
                       >
                         {learning === id ? 'Move control…' : 'Learn'}
@@ -117,6 +165,7 @@ export function ControllerSwitcher() {
               })}
             </tbody>
           </table>
+          {shown.length > 400 && <div className="px-3 py-1 text-[10px] text-muted">Showing 400 of {shown.length} — use the filter.</div>}
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { computeWaveform, estimateBeatGrid } from '@/engine/analysis/trackAnalysis';
-import { crossfaderGains, eqKnobToDb, faderToGain, trimKnobToGain } from '@/engine/dsp';
+import { camelot, estimateKey, keyName, semitonesToMatch, transposeKey } from '@/engine/analysis/keyDetection';
+import { crossfaderGain, crossfaderGains, eqKnobToDb, faderToGain, trimKnobToGain } from '@/engine/dsp';
 import { encodeWav } from '@/engine/wav';
 import type { DeckCommand } from '@/engine/worklets/protocol';
 
@@ -30,19 +31,33 @@ function makeDeck(stems: Float32Array[][], gains: number[] = stems.map(() => 1))
   const proc = new DeckProcessor();
   const send = (cmd: DeckCommand) => proc.port.onmessage!({ data: cmd });
   send({ type: 'load', stems, sampleRate: SR, gains });
+  /** Renders both worklet outputs (FX-part bus and rest bus); outL/outR are their sum. */
   const render = (frames: number) => {
     const outL = new Float32Array(frames);
     const outR = new Float32Array(frames);
+    const partL = new Float32Array(frames);
+    const restL = new Float32Array(frames);
     for (let i = 0; i < frames; i += 128) {
-      const l = new Float32Array(128);
-      const r = new Float32Array(128);
-      proc.process([], [[l, r]]);
-      outL.set(l.subarray(0, Math.min(128, frames - i)), i);
-      outR.set(r.subarray(0, Math.min(128, frames - i)), i);
+      const part = [new Float32Array(128), new Float32Array(128)];
+      const rest = [new Float32Array(128), new Float32Array(128)];
+      proc.process([], [part, rest]);
+      const n = Math.min(128, frames - i);
+      for (let j = 0; j < n; j++) {
+        outL[i + j] = part[0]![j]! + rest[0]![j]!;
+        outR[i + j] = part[1]![j]! + rest[1]![j]!;
+        partL[i + j] = part[0]![j]!;
+        restL[i + j] = rest[0]![j]!;
+      }
     }
-    return { outL, outR };
+    return { outL, outR, partL, restL };
   };
-  return { proc, send, render };
+  const positions: { position: number; slipPosition: number }[] = [];
+  proc.port.postMessage = (m: unknown) => {
+    const msg = m as { type: string; position: number; slipPosition: number };
+    if (msg.type === 'position') positions.push({ position: msg.position, slipPosition: msg.slipPosition });
+  };
+  const last = () => positions.at(-1)!;
+  return { proc, send, render, last };
 }
 
 const sine = (freq: number, seconds: number, amp = 0.5) => {
@@ -145,6 +160,93 @@ describe('deck-player worklet', () => {
     expect(freq).toBeGreaterThan(540);
     expect(freq).toBeLessThan(560);
   });
+
+  it('key shift changes pitch without changing tempo', () => {
+    const tone = sine(440, 6);
+    const { send, render, last } = makeDeck([[tone, tone]]);
+    send({ type: 'pitch', semitones: 2 });
+    send({ type: 'play' });
+    const { outL } = render(SR * 2);
+    const freq = zeroCrossingFreq(outL, SR / 2, SR * 2);
+    expect(freq).toBeGreaterThan(484); // 440 · 2^(2/12) = 493.9 Hz
+    expect(freq).toBeLessThan(504);
+    expect(last().position).toBeGreaterThan(1.95);
+    expect(last().position).toBeLessThan(2.05);
+  });
+
+  it('plays in reverse', () => {
+    const data = ramp(SR * 4);
+    const { send, render, last } = makeDeck([[data, data]]);
+    send({ type: 'seek', position: 3 });
+    send({ type: 'reverse', enabled: true });
+    send({ type: 'play' });
+    render(SR);
+    expect(last().position).toBeGreaterThan(1.95);
+    expect(last().position).toBeLessThan(2.05);
+  });
+
+  it('slip mode returns to where the track would have been', () => {
+    const data = ramp(SR * 8);
+    const { send, render, last } = makeDeck([[data, data]]);
+    send({ type: 'slip', enabled: true });
+    send({ type: 'play' });
+    render(SR); // 1 s
+    send({ type: 'slip-hold', active: true });
+    send({ type: 'reverse', enabled: true }); // censor: play backwards for 1 s
+    render(SR);
+    expect(last().position).toBeLessThan(0.1);
+    expect(last().slipPosition).toBeGreaterThan(1.95);
+    send({ type: 'reverse', enabled: false });
+    send({ type: 'slip-hold', active: false });
+    render(SR / 2);
+    expect(last().position).toBeGreaterThan(2.45);
+    expect(last().position).toBeLessThan(2.55);
+  });
+
+  it('routes the selected stems to the FX-part output', () => {
+    const vocals = sine(440, 2);
+    const drums = sine(110, 2);
+    const { send, render } = makeDeck([[vocals, vocals], [drums, drums]]);
+    send({ type: 'fx-part', mask: [true, false] });
+    send({ type: 'play' });
+    const { partL, restL } = render(SR);
+    expect(zeroCrossingFreq(partL, 2000, SR)).toBeCloseTo(440, -1);
+    expect(zeroCrossingFreq(restL, 2000, SR)).toBeCloseTo(110, -1);
+    send({ type: 'fx-part', mask: null });
+    const all = render(SR / 2);
+    expect(Math.max(...all.restL.slice(4000).map(Math.abs))).toBeLessThan(1e-6);
+  });
+});
+
+describe('key detection', () => {
+  const chord = (freqs: number[], seconds: number) => {
+    const out = new Float32Array(Math.round(SR * seconds));
+    for (const f of freqs) for (let i = 0; i < out.length; i++) out[i]! += (0.2 * Math.sin((2 * Math.PI * f * i) / SR));
+    return out;
+  };
+  const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+
+  it('finds A minor from an Am – Dm – E progression', () => {
+    const progression = [
+      [57, 60, 64], [57, 60, 64], [50, 53, 57], [52, 56, 59], [57, 60, 64],
+    ].map((notes) => chord(notes.map(hz), 2));
+    const signal = new Float32Array(progression.reduce((n, c) => n + c.length, 0));
+    let offset = 0;
+    for (const c of progression) {
+      signal.set(c, offset);
+      offset += c.length;
+    }
+    const key = estimateKey(signal, SR);
+    expect(keyName(key)).toBe('Am');
+    expect(camelot(key)).toBe('8A');
+  });
+
+  it('computes harmonic-mixing shifts', () => {
+    expect(semitonesToMatch(22, 1)).toBe(0); // Am ↔ C (relative)
+    expect(semitonesToMatch(1, 3)).toBe(2); // C → D
+    expect(semitonesToMatch(1, 12)).toBe(-1); // C → B
+    expect(keyName(transposeKey(22, 3))).toBe('Cm');
+  });
 });
 
 describe('track analysis', () => {
@@ -190,6 +292,20 @@ describe('mixer curves', () => {
     const mid = crossfaderGains(0.5);
     expect(mid.a ** 2 + mid.b ** 2).toBeCloseTo(1); // constant power
     expect(crossfaderGains(0).b).toBeCloseTo(0);
+  });
+});
+
+describe('crossfader curves', () => {
+  it('smooth is constant-power, linear sums to one, sharp cuts at the edge', () => {
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      const a = crossfaderGain(p, 'A', 'smooth');
+      const b = crossfaderGain(p, 'B', 'smooth');
+      expect(a * a + b * b).toBeCloseTo(1, 6);
+      expect(crossfaderGain(p, 'A', 'linear') + crossfaderGain(p, 'B', 'linear')).toBeCloseTo(1, 6);
+    }
+    expect(crossfaderGain(0.5, 'A', 'sharp')).toBe(1);
+    expect(crossfaderGain(0.85, 'A', 'sharp')).toBe(1);
+    expect(crossfaderGain(1, 'A', 'sharp')).toBe(0);
   });
 });
 

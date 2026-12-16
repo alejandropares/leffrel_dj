@@ -1,7 +1,7 @@
 import { CONTROLLER_PROFILES } from './profiles';
 import type { ControlEvent, ControllerProfile, MidiBinding, MidiPortInfo } from './types';
 
-const OVERRIDES_KEY = 'leffrel.midi.overrides.v1';
+const OVERRIDES_KEY = 'leffrel.midi.overrides.v2';
 const NOTE_ON = 0x90;
 const NOTE_OFF = 0x80;
 const CONTROL_CHANGE = 0xb0;
@@ -20,7 +20,13 @@ export interface BindingOverride {
 
 /** Stable id for a binding, independent of its MIDI address. */
 export function bindingId(binding: MidiBinding): string {
-  return [binding.control, binding.deck ?? '-', binding.index ?? '-', binding.shift ? 's' : ''].join('/');
+  return [binding.control, binding.deck ?? '-', binding.index ?? '-', binding.padMode ?? '-', binding.shift ? 's' : ''].join('/');
+}
+
+/** Resolved output address of a binding's LED. */
+export function ledAddress(binding: MidiBinding): { kind: 'note' | 'cc'; channel: number; number: number } | null {
+  if (!binding.led) return null;
+  return { kind: binding.kind, channel: binding.led.channel ?? binding.channel, number: binding.led.number ?? binding.number };
 }
 
 export interface MidiConnection {
@@ -29,24 +35,38 @@ export interface MidiConnection {
   output: MIDIOutput | null;
 }
 
+/** Raw (undecoded) inbound message, for the MIDI monitor and layer tracking. */
+export interface RawMidiMessage {
+  status: number;
+  data1: number;
+  data2: number;
+  time: number;
+  matched: boolean;
+}
+
 type ControlListener = (event: ControlEvent) => void;
 type DevicesListener = (inputs: MidiPortInfo[], connection: MidiConnection | null) => void;
+type RawListener = (message: RawMidiMessage) => void;
 
 /**
  * Web MIDI controller manager: discovers ports, auto-attaches DDJ-FLX4 /
  * FLX10 profiles by port name, decodes 7/14-bit absolute and relative
- * messages into ControlEvents, sends LED feedback, and supports MIDI learn
- * with persistent overrides.
+ * messages into ControlEvents, and owns the output side (notes, CCs and
+ * 14-bit CC pairs, de-duplicated so a 30 Hz feedback loop only sends
+ * changes). Supports MIDI learn with persistent per-profile overrides.
  */
 export class MidiControllerManager {
   private access: MIDIAccess | null = null;
   private connection: MidiConnection | null = null;
   private lookup = new Map<BindingKey, MidiBinding[]>();
+  private effective: MidiBinding[] = [];
   /** 14-bit MSB values waiting for their LSB, keyed by binding id. */
   private readonly msb = new Map<string, number>();
   private readonly controlListeners = new Set<ControlListener>();
   private readonly deviceListeners = new Set<DevicesListener>();
-  private readonly ledState = new Map<string, number>();
+  private readonly rawListeners = new Set<RawListener>();
+  /** Last value sent per output address (status:data1). */
+  private readonly sent = new Map<number, number>();
   private overrides: Record<string, BindingOverride[]> = {};
   private learnTarget: { profileId: string; binding: MidiBinding; resolve: (o: BindingOverride) => void } | null = null;
   private preferredProfileId: ControllerProfile['id'] | null = null;
@@ -54,7 +74,7 @@ export class MidiControllerManager {
 
   constructor() {
     try {
-      this.overrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) ?? '{}') as Record<string, BindingOverride[]>;
+      this.overrides = JSON.parse(globalThis.localStorage?.getItem(OVERRIDES_KEY) ?? '{}') as Record<string, BindingOverride[]>;
     } catch {
       this.overrides = {};
     }
@@ -100,11 +120,11 @@ export class MidiControllerManager {
   refresh(): void {
     if (!this.access) return;
     const inputs = [...this.access.inputs.values()].filter((p) => p.state === 'connected');
+    // Longest pattern match first, so "DDJ-FLX10" never matches the FLX4 (or vice versa).
     const candidates = CONTROLLER_PROFILES.flatMap((profile) =>
       inputs.filter((input) => profile.portNamePattern.test(input.name ?? '')).map((input) => ({ profile, input })),
     );
-    const match =
-      candidates.find((c) => c.profile.id === this.preferredProfileId) ?? candidates[0] ?? null;
+    const match = candidates.find((c) => c.profile.id === this.preferredProfileId) ?? candidates[0] ?? null;
 
     if (match && (this.connection?.input.id !== match.input.id || this.connection.profile.id !== match.profile.id)) {
       this.attach(match.profile, match.input);
@@ -114,21 +134,24 @@ export class MidiControllerManager {
     this.emitDevices();
   }
 
-  /** Attaches a profile to a specific input (also used for manual selection of generic ports). */
-  attach(profile: ControllerProfile, input: MIDIInput): void {
+  /** Attaches a profile to a specific input. */
+  attach(profile: ControllerProfile, input: MIDIInput, output: MIDIOutput | null = this.findOutputFor(input)): void {
     this.detach();
-    const output = this.findOutputFor(input);
     this.connection = { profile, input, output };
     this.buildLookup(profile);
     input.onmidimessage = (event) => this.handleMessage(event);
-    this.ledState.clear();
+    this.sent.clear();
     this.emitDevices();
   }
 
   detach(): void {
-    if (this.connection) this.connection.input.onmidimessage = null;
+    if (this.connection) {
+      this.allOff();
+      this.connection.input.onmidimessage = null;
+    }
     this.connection = null;
     this.lookup.clear();
+    this.effective = [];
     this.msb.clear();
     this.emitDevices();
   }
@@ -146,13 +169,21 @@ export class MidiControllerManager {
     return profile.bindings.map((b) => {
       const o = overrides.get(bindingId(b));
       if (!o) return b;
-      return { ...b, kind: o.kind, channel: o.channel, number: o.number, lsb: o.lsb ?? b.lsb, verified: true };
+      // A learned input address also moves the LED unless the profile gives a separate LED address.
+      const led = b.led && b.led.number === undefined && b.led.channel === undefined ? { ...b.led, channel: o.channel, number: o.number } : b.led;
+      return { ...b, kind: o.kind, channel: o.channel, number: o.number, lsb: o.lsb ?? b.lsb, source: 'learned' as const, led };
     });
+  }
+
+  /** Bindings of the attached controller (with overrides). */
+  get bindings(): readonly MidiBinding[] {
+    return this.effective;
   }
 
   private buildLookup(profile: ControllerProfile): void {
     this.lookup.clear();
-    for (const binding of this.effectiveBindings(profile)) {
+    this.effective = this.effectiveBindings(profile);
+    for (const binding of this.effective) {
       const add = (key: BindingKey) => {
         const list = this.lookup.get(key) ?? [];
         list.push(binding);
@@ -180,6 +211,7 @@ export class MidiControllerManager {
     } else {
       return;
     }
+    const time = event.timeStamp || performance.now();
 
     if (this.learnTarget && (kind === 'cc' || normalizedValue > 0)) {
       this.completeLearn(kind, channel, number);
@@ -187,8 +219,8 @@ export class MidiControllerManager {
     }
 
     const bindings = this.lookup.get(keyOf(kind, channel, number));
+    this.rawListeners.forEach((l) => l({ status: data[0]!, data1: number, data2: value, time, matched: Boolean(bindings) }));
     if (!bindings) return;
-    const time = event.timeStamp || performance.now();
     for (const binding of bindings) {
       const decoded = this.decode(binding, kind, number, normalizedValue);
       if (decoded === null) continue;
@@ -196,6 +228,7 @@ export class MidiControllerManager {
         control: binding.control,
         deck: binding.deck,
         index: binding.index,
+        padMode: binding.padMode,
         value: decoded,
         shift: binding.shift,
         source: 'midi',
@@ -229,39 +262,60 @@ export class MidiControllerManager {
   }
 
   // ----------------------------------------------------------------- output
-  /**
-   * Sets an LED. `value` 0..127 (most Pioneer LEDs: 0 off, 127 on; pads take
-   * colour/brightness values). Redundant writes are skipped.
-   */
-  sendLed(binding: MidiBinding, value: number): void {
+  private send(status: number, data1: number, data2: number, force = false): void {
     const output = this.connection?.output;
-    if (!output || !binding.led) return;
-    const key = `${binding.kind}:${binding.channel}:${binding.number}`;
-    const v = Math.max(0, Math.min(127, Math.round(value)));
-    if (this.ledState.get(key) === v) return;
-    this.ledState.set(key, v);
-    const status = (binding.kind === 'note' ? NOTE_ON : CONTROL_CHANGE) | binding.channel;
-    output.send([status, binding.number, v]);
+    if (!output) return;
+    const v = Math.max(0, Math.min(127, Math.round(data2)));
+    const addr = (status << 8) | data1;
+    if (!force && this.sent.get(addr) === v) return;
+    this.sent.set(addr, v);
+    output.send([status, data1, v]);
+  }
+
+  sendNote(channel: number, note: number, velocity: number, force = false): void {
+    this.send(NOTE_ON | channel, note, velocity, force);
+  }
+
+  sendCC(channel: number, cc: number, value: number, force = false): void {
+    this.send(CONTROL_CHANGE | channel, cc, value, force);
+  }
+
+  /** 14-bit value as MSB on `msb` and LSB on `msb + 0x20`. */
+  sendCC14(channel: number, msb: number, value: number): void {
+    const v = Math.max(0, Math.min(16383, Math.round(value)));
+    this.send(CONTROL_CHANGE | channel, msb, (v >> 7) & 0x7f);
+    this.send(CONTROL_CHANGE | channel, msb + 0x20, v & 0x7f);
+  }
+
+  /** Sets a binding's LED (0..127; RGB pads take a colour number). */
+  sendLed(binding: MidiBinding, value: number): void {
+    const addr = ledAddress(binding);
+    if (!addr) return;
+    if (addr.kind === 'note') this.sendNote(addr.channel, addr.number, value);
+    else this.sendCC(addr.channel, addr.number, value);
   }
 
   /** Bindings (with overrides) of the attached controller that match a control. */
   bindingsFor(control: ControlEvent['control'], deck?: number, index?: number): MidiBinding[] {
-    if (!this.connection) return [];
-    const result: MidiBinding[] = [];
-    for (const list of this.lookup.values()) {
-      for (const b of list) {
-        if (b.control !== control) continue;
-        if (deck !== undefined && b.deck !== deck) continue;
-        if (index !== undefined && b.index !== index) continue;
-        if (!result.includes(b)) result.push(b);
-      }
-    }
-    return result;
+    return this.effective.filter(
+      (b) => b.control === control && (deck === undefined || b.deck === deck) && (index === undefined || b.index === index),
+    );
   }
 
-  /** Forces every LED to be re-sent (e.g. after reconnecting). */
-  invalidateLeds(): void {
-    this.ledState.clear();
+  /** Forces every output to be re-sent on the next feedback pass (e.g. after reconnecting). */
+  invalidateOutputs(): void {
+    this.sent.clear();
+  }
+
+  /** Turns every LED that was lit back off (on detach / app exit). */
+  allOff(): void {
+    const output = this.connection?.output;
+    if (!output) return;
+    for (const [addr, value] of this.sent) {
+      if (value === 0) continue;
+      output.send([addr >> 8, addr & 0xff, 0]);
+    }
+    this.sent.clear();
   }
 
   // ------------------------------------------------------------------ learn
@@ -290,14 +344,14 @@ export class MidiControllerManager {
     const list = (this.overrides[target.profileId] ?? []).filter((o) => o.bindingId !== override.bindingId);
     list.push(override);
     this.overrides[target.profileId] = list;
-    localStorage.setItem(OVERRIDES_KEY, JSON.stringify(this.overrides));
+    globalThis.localStorage?.setItem(OVERRIDES_KEY, JSON.stringify(this.overrides));
     if (this.connection?.profile.id === target.profileId) this.buildLookup(this.connection.profile);
     target.resolve(override);
   }
 
   resetOverrides(profileId: ControllerProfile['id']): void {
     delete this.overrides[profileId];
-    localStorage.setItem(OVERRIDES_KEY, JSON.stringify(this.overrides));
+    globalThis.localStorage?.setItem(OVERRIDES_KEY, JSON.stringify(this.overrides));
     if (this.connection?.profile.id === profileId) this.buildLookup(this.connection.profile);
   }
 
@@ -305,6 +359,11 @@ export class MidiControllerManager {
   onControl(listener: ControlListener): () => void {
     this.controlListeners.add(listener);
     return () => this.controlListeners.delete(listener);
+  }
+
+  onRaw(listener: RawListener): () => void {
+    this.rawListeners.add(listener);
+    return () => this.rawListeners.delete(listener);
   }
 
   onDevices(listener: DevicesListener): () => void {

@@ -89,8 +89,31 @@ export interface DeckSnapshot {
   synced: boolean;
   isMaster: boolean;
   cuePoint: number;
+  /** 16 hot cues: A–H on page 1, I–P on page 2 (FLX10 PAGE buttons). */
   hotCues: (HotCue | null)[];
+  hotCuePage: 0 | 1;
   loop: LoopState | null;
+  /** LOOP IN pressed, waiting for LOOP OUT. */
+  loopInPending: boolean;
+  /** Slip mode armed. */
+  slip: boolean;
+  /** Currently slipping (shadow playhead running). */
+  slipping: boolean;
+  reverse: boolean;
+  quantize: boolean;
+  /** Vinyl mode: jog top scratches (on) or bends (off). */
+  vinyl: boolean;
+  /** TEMPO RESET engaged: plays at 0% regardless of the slider. */
+  tempoReset: boolean;
+  /** Detected key (Mixxx numbering), null when unknown. */
+  key: number | null;
+  /** Key shift in semitones (KEY SHIFT pads / KEY SYNC). */
+  keyShift: number;
+  keySynced: boolean;
+  /** Hot cue index used as this deck's mix point (FLX10 MIX POINT SELECT). */
+  mixPoint: number | null;
+  /** MIX POINT LINK armed: start automatically when the master reaches its mix point. */
+  mixPointLink: boolean;
   stems: StemSlotState[];
   /** Part ISO state per group: true = group audible. */
   stemGroups: Record<StemGroup, boolean>;
@@ -99,4 +122,8 @@ export interface DeckSnapshot {
 
 export type CrossfaderAssign = 'A' | 'THRU' | 'B';
 
-export const HOT_CUE_COLORS = ['#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#00e5ff', '#0a84ff', '#bf5af2', '#ff3bd4'];
+export const HOT_CUE_COUNT = 16;
+export const HOT_CUE_COLORS = [
+  '#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#00e5ff', '#0a84ff', '#bf5af2', '#ff3bd4',
+  '#ff6b6b', '#ffb86b', '#fff06b', '#6bff8a', '#6bf3ff', '#6ba6ff', '#d38cff', '#ff8ce8',
+];

@@ -3,25 +3,35 @@ import meterWorkletUrl from './worklets/peak-meter.worklet.ts?worker&url';
 import { MidiControllerManager } from '../midi/MidiControllerManager';
 import { CueOutput } from './CueOutput';
 import { Deck } from './Deck';
-import { clamp, rampParam } from './dsp';
+import { clamp, rampParam, type CrossfaderCurve } from './dsp';
 import { BeatFx } from './fx/BeatFx';
+import { InsertPoint } from './InsertPoint';
 import { MasterClock } from './MasterClock';
 import { MeterTap } from './MeterTap';
 import { MixerChannel } from './MixerChannel';
 import { Sampler } from './Sampler';
 import { StemPlayer } from './StemPlayer';
-import { DECK_INDICES, type CrossfaderAssign, type DeckIndex } from './types';
+import { DECK_INDICES, type CrossfaderAssign, type DeckIndex, type StemGroup } from './types';
 
-const SYNC_LOOP_MS = 50;
+const SYNC_LOOP_MS = 25;
 
-/** Which mixer channel feeds the Beat FX unit (FLX10 CH SELECT). */
-export type BeatFxChannel = DeckIndex | 'master';
+/** Where the Beat FX unit is inserted (FLX10 CH SELECT; FLX4 CH1 / CH2 / CH1&CH2 → master). */
+export type BeatFxChannel = DeckIndex | 'master' | 'sampler' | 'mic';
+
+/** Main output device state. */
+export interface OutputStatus {
+  deviceId: string;
+  channels: number;
+  /** Headphones on outputs 3/4 of the main device (DJ controller audio interface). */
+  headphonesOn34: boolean;
+}
 
 /**
  * Global audio engine shared by all four workspaces (DAW, DJ, Decomposer,
  * Instruments): one AudioContext, the AudioWorklet modules, four decks with
- * their mixer channels, master bus + limiter + meters, Beat FX, headphone
- * cue output, the master tempo clock and the Web MIDI controller manager.
+ * their mixer channels, master bus + limiter + meters, the Beat FX insert,
+ * headphone cue (separate device or outputs 3/4 of a controller), sampler,
+ * the master tempo clock, mix-point automation and the Web MIDI manager.
  */
 export class AudioEngine {
   private static instance: AudioEngine | null = null;
@@ -36,7 +46,7 @@ export class AudioEngine {
   readonly midi = new MidiControllerManager();
   decks: Deck[] = [];
   channels: MixerChannel[] = [];
-  /** Sum of all DJ channels (and other module outputs) before Beat FX return and master gain. */
+  /** Sum of the DJ channels. */
   masterBus!: GainNode;
   /** Direct bus for the Decomposer / DAW / instruments, bypassing the DJ mixer. */
   studioBus!: GainNode;
@@ -46,14 +56,23 @@ export class AudioEngine {
   beatFx!: BeatFx;
   cue!: CueOutput;
   sampler!: Sampler;
+  samplerVolume!: GainNode;
+  private samplerCueSend!: GainNode;
+  private masterInsert!: InsertPoint;
+  private samplerInsert!: InsertPoint;
+  private outputMerger!: ChannelMergerNode;
+  private hpSplit: ChannelSplitterNode | null = null;
+  private outputStatus: OutputStatus = { deviceId: 'default', channels: 2, headphonesOn34: false };
 
   private initPromise: Promise<void> | null = null;
   private crossfader = 0.5;
+  private crossfaderCurve: CrossfaderCurve = 'smooth';
   private smartFader = false;
   private beatFxChannel: BeatFxChannel = 'master';
-  private masterFxSend!: GainNode;
+  private fxPart: StemGroup | null = null;
   private syncTimer: ReturnType<typeof setInterval> | null = null;
   private eqKillDb = -26;
+  private lastPositions: number[] = [0, 0, 0, 0];
 
   private constructor() {
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -74,6 +93,8 @@ export class AudioEngine {
     const ctx = this.ctx;
     await Promise.all([ctx.audioWorklet.addModule(deckWorkletUrl), ctx.audioWorklet.addModule(meterWorkletUrl)]);
 
+    this.beatFx = new BeatFx(ctx);
+    this.beatFx.setBeatTimeProvider(() => this.clock.timeOfBeat(Math.ceil(this.clock.beat)));
     this.masterBus = ctx.createGain();
     this.studioBus = ctx.createGain();
     this.masterGain = ctx.createGain();
@@ -85,44 +106,57 @@ export class AudioEngine {
     this.limiter.attack.value = 0.001;
     this.limiter.release.value = 0.08;
     this.masterMeter = new MeterTap(ctx);
-    this.beatFx = new BeatFx(ctx);
     this.cue = new CueOutput(ctx);
-    this.masterFxSend = ctx.createGain();
-    this.masterFxSend.gain.value = 1;
-    this.sampler = new Sampler(ctx);
-    this.sampler.output.connect(this.masterBus);
+    this.masterInsert = new InsertPoint(ctx, this.beatFx.input, this.beatFx.output);
+    this.samplerInsert = new InsertPoint(ctx, this.beatFx.input, this.beatFx.output);
 
-    this.masterBus.connect(this.masterGain);
+    this.sampler = new Sampler(ctx);
+    this.samplerVolume = ctx.createGain();
+    this.samplerCueSend = ctx.createGain();
+    this.samplerCueSend.gain.value = 0;
+    this.sampler.output.connect(this.samplerVolume).connect(this.samplerInsert.input);
+    this.samplerInsert.output.connect(this.masterBus);
+    this.samplerVolume.connect(this.samplerCueSend).connect(this.cue.cueInput);
+
+    this.masterBus.connect(this.masterInsert.input);
+    this.masterInsert.output.connect(this.masterGain);
     this.studioBus.connect(this.masterGain);
-    this.beatFx.output.connect(this.masterGain);
-    this.masterBus.connect(this.masterFxSend).connect(this.beatFx.input);
     this.masterGain.connect(this.limiter);
-    this.limiter.connect(ctx.destination);
     this.limiter.connect(this.masterMeter.input);
     this.limiter.connect(this.cue.masterInput);
 
+    // Outputs: channels 1/2 = master; 3/4 = headphones when the device has them.
+    this.outputMerger = ctx.createChannelMerger(4);
+    const masterSplit = ctx.createChannelSplitter(2);
+    this.limiter.connect(masterSplit);
+    masterSplit.connect(this.outputMerger, 0, 0);
+    masterSplit.connect(this.outputMerger, 1, 1);
+    this.outputMerger.connect(ctx.destination);
+    this.configureDestination();
+
     this.decks = DECK_INDICES.map((i) => new Deck(ctx, i));
-    this.channels = DECK_INDICES.map(() => new MixerChannel(ctx, this.eqKillDb));
+    this.channels = DECK_INDICES.map(() => new MixerChannel(ctx, this.beatFx.input, this.beatFx.output, this.eqKillDb));
     this.decks.forEach((deck, i) => {
       const channel = this.channels[i]!;
-      deck.output.connect(channel.input);
+      deck.node.connect(channel.partIn, 0);
+      deck.node.connect(channel.restIn, 1);
       channel.output.connect(this.masterBus);
       channel.cueSend.connect(this.cue.cueInput);
-      channel.beatFxSend.connect(this.beatFx.input);
     });
-    // Default crossfader assignment: decks 1/3 on A, 2/4 on B (Pioneer default is THRU; A/B makes the fader useful out of the box).
+    // Default crossfader assignment: decks 1/3 on A, 2/4 on B.
     this.setCrossfaderAssign(0, 'A');
     this.setCrossfaderAssign(1, 'B');
     this.setCrossfaderAssign(2, 'A');
     this.setCrossfaderAssign(3, 'B');
     this.setCrossfader(0.5);
+    this.applyBeatFxRouting();
 
     this.clock.onTempo((bpm) => {
       this.beatFx.setBpm(bpm);
       this.channels.forEach((c) => c.setBpm(bpm));
     });
     this.clock.start();
-    this.syncTimer = setInterval(() => this.syncLoop(), SYNC_LOOP_MS);
+    this.syncTimer = setInterval(() => this.tick(), SYNC_LOOP_MS);
     await this.midi.init();
   }
 
@@ -139,10 +173,49 @@ export class AudioEngine {
     const player = new StemPlayer(this.ctx);
     const output = this.ctx.createGain();
     const meter = new MeterTap(this.ctx);
-    player.node.connect(output);
+    player.connect(output);
     output.connect(this.studioBus);
     output.connect(meter.input);
     return { player, output, meter };
+  }
+
+  // ----------------------------------------------------------------- output
+  private configureDestination(): void {
+    const dest = this.ctx.destination;
+    const channels = Math.max(2, Math.min(4, dest.maxChannelCount));
+    dest.channelCount = channels;
+    dest.channelCountMode = 'explicit';
+    dest.channelInterpretation = channels >= 4 ? 'discrete' : 'speakers';
+    const on34 = channels >= 4;
+    if (on34 && !this.hpSplit) {
+      const hpSplit = this.ctx.createChannelSplitter(2);
+      this.cue.mixOutput.connect(hpSplit);
+      hpSplit.connect(this.outputMerger, 0, 2);
+      hpSplit.connect(this.outputMerger, 1, 3);
+      this.hpSplit = hpSplit;
+    } else if (!on34 && this.hpSplit) {
+      this.cue.mixOutput.disconnect(this.hpSplit);
+      this.hpSplit = null;
+    }
+    this.cue.useControllerOutputs(on34);
+    this.outputStatus = { ...this.outputStatus, channels, headphonesOn34: on34 };
+  }
+
+  get output(): OutputStatus {
+    return this.outputStatus;
+  }
+
+  /**
+   * Picks the main output device (e.g. the DDJ's built-in audio interface).
+   * With a ≥ 4-channel device, master plays on 1/2 and headphones on 3/4.
+   */
+  async setOutputDevice(deviceId: string): Promise<OutputStatus> {
+    const ctx = this.ctx as AudioContext & { setSinkId?: (id: string) => Promise<void> };
+    if (!ctx.setSinkId) throw new Error('This runtime cannot switch the output device');
+    await ctx.setSinkId(deviceId === 'default' ? '' : deviceId);
+    this.outputStatus = { ...this.outputStatus, deviceId };
+    this.configureDestination();
+    return this.outputStatus;
   }
 
   // ------------------------------------------------------------------ mixer
@@ -174,6 +247,15 @@ export class AudioEngine {
     this.channel(index).setCrossfaderPosition(this.crossfader);
   }
 
+  setCrossfaderCurve(curve: CrossfaderCurve): void {
+    this.crossfaderCurve = curve;
+    this.channels.forEach((c) => c.setCrossfaderCurve(curve));
+  }
+
+  get currentCrossfaderCurve(): CrossfaderCurve {
+    return this.crossfaderCurve;
+  }
+
   setSmartFader(enabled: boolean): void {
     this.smartFader = enabled;
     this.applySmartFader();
@@ -194,54 +276,134 @@ export class AudioEngine {
       if (this.smartFader && assign === 'B') cut = toA;
       channel.setSmartBassCut(cut);
     });
+    if (this.smartFader && Math.abs(this.crossfader - 0.5) > 0.02) {
+      const incomingSide: CrossfaderAssign = this.crossfader > 0.5 ? 'B' : 'A';
+      const outgoing = this.decks.find((d, i) => d.snapshot.playing && this.channels[i]!.crossfaderAssign !== incomingSide);
+      this.decks.forEach((d, i) => {
+        if (outgoing && d !== outgoing && this.channels[i]!.crossfaderAssign === incomingSide && d.snapshot.loaded && !d.snapshot.synced) {
+          d.syncTo(outgoing.currentBpm, outgoing.snapshot.playing ? outgoing.beatAt() : null);
+        }
+      });
+    }
   }
 
   setMasterLevel(value: number): void {
     rampParam(this.masterGain.gain, clamp(value, 0, 1) ** 2 * 1.4, this.ctx);
   }
 
+  setSamplerVolume(value: number): void {
+    rampParam(this.samplerVolume.gain, clamp(value, 0, 1) ** 2 * 1.4, this.ctx);
+  }
+
+  setSamplerCue(enabled: boolean): void {
+    rampParam(this.samplerCueSend.gain, enabled ? 1 : 0, this.ctx);
+  }
+
+  // ---------------------------------------------------------------- beat fx
+  /** Moves the Beat FX insert (and applies FX PART SELECT for channel inserts). */
   setBeatFxChannel(channel: BeatFxChannel): void {
     this.beatFxChannel = channel;
-    rampParam(this.masterFxSend.gain, channel === 'master' ? 1 : 0, this.ctx);
-    this.channels.forEach((c, i) => c.setBeatFxSend(channel === i));
+    this.applyBeatFxRouting();
+  }
+
+  /** FX PART SELECT: Color FX and the channel Beat FX act only on this stem group (null = whole track). */
+  setFxPart(part: StemGroup | null): void {
+    this.fxPart = part;
+    this.decks.forEach((d) => d.setFxPart(part));
+    this.applyBeatFxRouting();
+  }
+
+  get currentFxPart(): StemGroup | null {
+    return this.fxPart;
+  }
+
+  private applyBeatFxRouting(): void {
+    const target = this.beatFxChannel;
+    const engage = new Set<InsertPoint>();
+    if (target === 'master') engage.add(this.masterInsert);
+    if (target === 'sampler') engage.add(this.samplerInsert);
+    this.channels.forEach((c, i) => {
+      if (target !== i) return;
+      // With stems and a part selected, the effect only hears that part (pre-fader);
+      // otherwise it sits post-fader so echo tails outlive a fader pull.
+      const partMode = this.fxPart !== null && this.decks[i]!.hasStems;
+      engage.add(partMode ? c.partInsert : c.postInsert);
+    });
+    const all = [this.masterInsert, this.samplerInsert, ...this.channels.flatMap((c) => [c.partInsert, c.postInsert])];
+    // Disengage first so two inserts are never connected at once (that would form a cycle).
+    all.filter((p) => !engage.has(p)).forEach((p) => p.setEngaged(false));
+    engage.forEach((p) => p.setEngaged(true));
   }
 
   get currentBeatFxChannel(): BeatFxChannel {
     return this.beatFxChannel;
   }
 
-  // ------------------------------------------------------------------- sync
-  /** Picks a master deck (first playing deck if none) and keeps synced decks locked to it. */
-  private syncLoop(): void {
+  // ------------------------------------------------------------------- tick
+  /** Picks a master deck, keeps synced decks locked, and runs mix-point links. */
+  private tick(): void {
     const current = this.clock.master;
     if (!current || !current.snapshot.loaded || (!current.snapshot.playing && this.decks.some((d) => d.snapshot.playing))) {
       const candidate = this.decks.find((d) => d.snapshot.playing && d.snapshot.bpm > 0) ?? null;
       if (candidate && candidate !== current) this.clock.setMasterDeck(candidate);
     }
     const master = this.clock.master;
-    if (!master || master.snapshot.bpm <= 0) return;
-    const masterBpm = master.currentBpm;
-    for (const deck of this.decks) {
-      if (deck === master || !deck.snapshot.synced || !deck.snapshot.loaded) continue;
-      // Re-lock tempo when the master's tempo moves (phase is aligned on the SYNC press).
-      let target = masterBpm;
-      while (target / deck.snapshot.bpm > 1.5) target /= 2;
-      while (target / deck.snapshot.bpm < 0.67) target *= 2;
-      if (Math.abs(deck.currentBpm - target) > 0.005) deck.syncTo(masterBpm, null);
+    if (master && master.snapshot.bpm > 0) {
+      const masterBpm = master.currentBpm;
+      for (const deck of this.decks) {
+        if (deck === master || !deck.snapshot.synced || !deck.snapshot.loaded) continue;
+        // Re-lock tempo when the master's tempo moves (phase is aligned on the SYNC press).
+        let target = masterBpm;
+        while (target / deck.snapshot.bpm > 1.5) target /= 2;
+        while (target / deck.snapshot.bpm < 0.67) target *= 2;
+        if (Math.abs(deck.currentBpm - target) > 0.005) deck.syncTo(masterBpm, null);
+      }
     }
+    this.runMixPointLinks();
   }
 
-  /** SYNC button: lock tempo and phase to the master deck (or the clock). */
+  /**
+   * MIX POINT LINK: when a playing deck crosses its mix point, every other
+   * deck with LINK armed starts from its own mix point, tempo-synced.
+   */
+  private runMixPointLinks(): void {
+    this.decks.forEach((outgoing, i) => {
+      const position = outgoing.getPosition();
+      const previous = this.lastPositions[i]!;
+      this.lastPositions[i] = position;
+      const mixOut = outgoing.mixPointPosition;
+      if (!outgoing.snapshot.playing || mixOut === null) return;
+      if (!(previous < mixOut && position >= mixOut && position - previous < 0.5)) return;
+      for (const incoming of this.decks) {
+        if (incoming === outgoing || !incoming.snapshot.mixPointLink || incoming.snapshot.playing) continue;
+        const mixIn = incoming.mixPointPosition;
+        if (mixIn === null) continue;
+        incoming.syncTo(outgoing.currentBpm, null);
+        incoming.seek(mixIn);
+        incoming.play();
+        incoming.setMixPointLink(false);
+      }
+    });
+  }
+
+  /** SYNC button: lock tempo and phase to the master deck (or become master). */
   syncDeck(index: number): void {
     const deck = this.deck(index);
     const master = this.clock.master;
     if (master && master !== deck && master.snapshot.loaded) {
       deck.syncTo(master.currentBpm, master.snapshot.playing ? master.beatAt() : null);
-    } else if (!master || master === deck) {
-      // Nothing else to follow: this deck becomes master.
+    } else {
       this.clock.setMasterDeck(deck);
       deck.setSynced(true);
     }
+  }
+
+  /** KEY SYNC: match this deck's key to the master deck's playing key. */
+  keySyncDeck(index: number): void {
+    const deck = this.deck(index);
+    const master = this.clock.master;
+    const reference = master && master !== deck ? master : this.decks.find((d) => d !== deck && d.snapshot.playing && d.snapshot.key);
+    deck.keySyncTo(reference?.playingKey ?? null);
   }
 
   setMasterDeck(index: number): void {
@@ -251,6 +413,7 @@ export class AudioEngine {
   dispose(): void {
     if (this.syncTimer) clearInterval(this.syncTimer);
     this.clock.stop();
+    this.midi.allOff();
     void this.ctx.close();
     AudioEngine.instance = null;
   }

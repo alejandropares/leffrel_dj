@@ -5,18 +5,21 @@ import type { StemSource } from './types';
  * Main-thread handle for one `deck-player` AudioWorklet: loads phase-aligned
  * stems, drives transport, and extrapolates the play position between the
  * processor's ~11 ms position reports so 60+ FPS waveforms scroll smoothly.
+ *
+ * The node has two stereo outputs (FX part / rest); `connect()` sums both
+ * into a destination for callers that don't need the split.
  */
 export class StemPlayer {
   readonly node: AudioWorkletNode;
-  private lastReport = { position: 0, playing: false, rate: 0, contextTime: 0 };
+  private lastReport = { position: 0, slipPosition: 0, playing: false, rate: 0, contextTime: 0 };
   private durationSeconds = 0;
   private readonly endedListeners = new Set<() => void>();
 
   constructor(private readonly ctx: AudioContext) {
     this.node = new AudioWorkletNode(ctx, DECK_PROCESSOR, {
       numberOfInputs: 0,
-      numberOfOutputs: 1,
-      outputChannelCount: [2],
+      numberOfOutputs: 2,
+      outputChannelCount: [2, 2],
     });
     this.node.port.onmessage = (event: MessageEvent<DeckEvent>) => {
       const message = event.data;
@@ -29,6 +32,12 @@ export class StemPlayer {
         this.durationSeconds = message.duration;
       }
     };
+  }
+
+  /** Connects both outputs (part + rest) to one destination. */
+  connect(destination: AudioNode): void {
+    this.node.connect(destination, 0);
+    this.node.connect(destination, 1);
   }
 
   send(command: DeckCommand, transfer: Transferable[] = []): void {
@@ -48,12 +57,21 @@ export class StemPlayer {
     return () => this.endedListeners.delete(listener);
   }
 
-  /** Position in seconds, extrapolated to "now" using the last reported rate. */
-  getPosition(): number {
-    const { position, rate, contextTime } = this.lastReport;
+  private extrapolate(position: number): number {
+    const { rate, contextTime } = this.lastReport;
     const elapsed = Math.max(0, this.ctx.currentTime - contextTime);
     // Never extrapolate further than ~2 report intervals to avoid overshoot on stops.
     return Math.max(0, Math.min(this.durationSeconds, position + rate * Math.min(elapsed, 0.05)));
+  }
+
+  /** Position in seconds, extrapolated to "now" using the last reported rate. */
+  getPosition(): number {
+    return this.extrapolate(this.lastReport.position);
+  }
+
+  /** Shadow (slip) playhead in seconds. */
+  getSlipPosition(): number {
+    return this.lastReport.slipPosition;
   }
 
   /**
@@ -76,13 +94,13 @@ export class StemPlayer {
       return [left, right];
     });
     this.durationSeconds = length / sampleRate;
-    this.lastReport = { position: 0, playing: false, rate: 0, contextTime: this.ctx.currentTime };
+    this.lastReport = { position: 0, slipPosition: 0, playing: false, rate: 0, contextTime: this.ctx.currentTime };
     this.send({ type: 'load', stems: data, sampleRate, gains }, transfer);
   }
 
   unload(): void {
     this.durationSeconds = 0;
-    this.lastReport = { position: 0, playing: false, rate: 0, contextTime: this.ctx.currentTime };
+    this.lastReport = { position: 0, slipPosition: 0, playing: false, rate: 0, contextTime: this.ctx.currentTime };
     this.send({ type: 'unload' });
   }
 

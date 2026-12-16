@@ -57,22 +57,29 @@ src/                       React renderer
     AudioEngine.ts         Singleton: AudioContext, worklets, 4 decks + mixer, master bus/limiter/meters,
                            Beat FX, headphone cue, sampler, master clock, Web MIDI manager, sync loop
     worklets/
-      deck-player.worklet.ts  Stem playback: per-stem gain/phase, rate, scratch, pitch bend, loops, key lock
-      wsola.ts                WSOLA time-stretcher used for key lock (tempo change without pitch change)
+      deck-player.worklet.ts  Stem playback: per-stem gain/phase, rate, scratch, bend, loops, key lock,
+                              key shift, reverse, slip (shadow playhead), 2 outputs (FX-part bus / rest)
+      wsola.ts                WSOLA time-stretcher: key lock and key shift (tempo and pitch independent)
       peak-meter.worklet.ts   Sample-peak / RMS meter
       protocol.ts             Main-thread ↔ worklet message types
-    Deck.ts                CDJ-style cue, hot cues, quantised loops, beat jump, tempo/sync, jog, Part ISO
-    MixerChannel.ts        Trim → 3-band EQ → Smart bass → Sound Color FX → fader → crossfader (+ cue, meter)
-    fx/ColorFx.ts          Space, Dub Echo, Sweep, Noise, Crush, Filter, Smart CFX
-    fx/BeatFx.ts           Tempo-synced Delay, Echo, Ping-Pong, Reverb, Flanger, Phaser
+    Deck.ts                CDJ-style cue, 16 hot cues (2 pages), cue/loop call, quantised loops, loop roll,
+                           beat jump, slip, reverse/censor, tempo/sync/tap, key sync/shift, mix points, Part ISO
+    MixerChannel.ts        FX part → Color FX → insert ┐ + rest → trim → EQ → Smart bass → cue/meter → fader →
+                           crossfader curve → post-fader insert
+    InsertPoint.ts         Send/return that is connected only while engaged (no graph cycles)
+    fx/ColorFx.ts          Space, Dub Echo, Sweep, Noise, Crush, Pitch, Filter, Smart CFX
+    fx/BeatFx.ts           16 tempo-synced Beat FX (Delay … Möbius) with release-FX tails, insertable on any
+                           channel, the FX part, the sampler or master
+    analysis/keyDetection.ts  Chroma + Krumhansl key estimate, Camelot, harmonic key-sync maths
     MasterClock.ts         Global BPM / beat clock (follows the master deck or runs freely)
     CueOutput.ts           Headphone mix routed to a second audio device (setSinkId)
     analysis/              Web Worker: 3-band RGB waveform + BPM / beatgrid detection
     wav.ts                 16/24/32-bit float WAV encoder
   midi/
-    MidiControllerManager.ts  Web MIDI: auto-detect, 7/14-bit + relative decoding, LED feedback, MIDI learn
-    profiles/ddjFlx4.ts       DDJ-FLX4 map
-    profiles/ddjFlx10.ts      DDJ-FLX10 map (4 decks, Part ISO stem buttons)
+    MidiControllerManager.ts  Web MIDI: auto-detect, 7/14-bit + relative decoding, deduplicated output, MIDI learn
+    ControllerFeedback.ts     State → LEDs, RGB pads, level meters, FLX10 jog displays (pure functions, 30 Hz)
+    profiles/ddjFlx4.ts       DDJ-FLX4: every MIDI-IN of the vendor list (377 bindings)
+    profiles/ddjFlx10.ts      DDJ-FLX10: 4 decks, 960 bindings, each labelled with its source
   store/
     controlRouter.ts       The one place where UI and hardware events change the engine; LED feedback
     djStore / libraryStore / decomposerStore / dawStore / appStore (zustand)
@@ -83,7 +90,8 @@ backend/
   requirements.txt         Runtime deps (PyTorch is installed by the setup script)
   tests/                   pytest suite (models replaced by deterministic test doubles)
 scripts/                   setup-backend.mjs, run-backend.mjs
-tests/                     Vitest suites for the worklet DSP, analysis, mixer curves, WAV, MIDI
+tests/                     Vitest: worklet DSP, analysis, key, mixer curves, WAV, MIDI decoding/feedback,
+                           and profile-vs-MIDI-list checks against tests/fixtures/*.json
 ```
 
 ---
@@ -115,7 +123,10 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 
 ## DJ engine notes
 
-- **Signal path per deck:** AudioWorklet deck player (up to 16 stems) → trim → EQ (low 220 Hz shelf / mid 1 kHz bell / high 3.8 kHz shelf; −26 dB…+6 dB on the FLX4, near-full kill on the FLX10) → Sound Color FX → channel fader → constant-power crossfader → master → safety limiter.
+- **Signal path per deck:** AudioWorklet deck player (up to 16 stems, two outputs: the stems chosen with FX PART SELECT and the rest) → Sound Color FX and the pre-fader Beat FX insert on the FX part → trim → EQ (low 220 Hz shelf / mid 1 kHz bell / high 3.8 kHz shelf; −26 dB…+6 dB on the FLX4, −80 dB kill on the FLX10) → channel fader → crossfader (smooth / sharp / linear) → post-fader Beat FX insert → master → safety limiter. Colour FX is placed before trim/EQ so that it can act on a single stem part.
+- **Beat FX** goes to one target at a time (CH1–4, MASTER, MIC, SAMPLER), so the shared effect can never form a feedback loop. Releasing the FX lets its tail ring out. Delay times follow the master clock.
+- **Slip, reverse/censor, loop roll and hot-cue holds** keep a shadow playhead running. On release the deck continues where the track would have been.
+- **Key:** key is detected on import and shown in Camelot notation. KEY SYNC moves by the smallest number of semitones that reaches the master's key (relative major/minor counts as a match). Key shift changes pitch without changing tempo.
 - **Key lock** uses a WSOLA time-stretcher inside the worklet. The tests check that a 440 Hz tone at +25 % tempo stays at 440 Hz.
 - **Waveforms** are frequency-coloured (red = bass, green = mids, blue = highs, blended additively) and drawn every animation frame. They include beatgrid, hot cue, memory cue and loop overlays.
 - **BPM / beatgrid:** an onset envelope + autocorrelation gives a first estimate; a fine tempo comb across the whole track refines it. The tests require ≤ 0.1 BPM error on synthetic material.
@@ -124,9 +135,24 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 
 ### MIDI hardware
 
-Plug in the controller. A port whose name matches `DDJ-FLX4` or `DDJ-FLX10` is detected and attached automatically. Every control goes through the same router as the on-screen UI, and LEDs (play, cue, sync, loops, pad modes, hot cues, sampler, Part ISO, Beat FX, Smart CFX/Fader) follow the engine state.
+Plug in the controller. A port whose name matches `DDJ-FLX4` or `DDJ-FLX10` is detected and attached automatically. Every control goes through the same router as the on-screen UI (`store/controlRouter.ts`). The controller then mirrors the engine: LEDs, pad colours, level meters and, on the FLX10, the jog displays.
 
-> **Mapping provenance:** the core **DDJ-FLX4** addresses (transport, loop, jog, tempo, mixer, crossfader, pads on channels 7/9, pad modes, Beat FX, browse/load) were cross-checked against the Mixxx DDJ-FLX4 mapping. A few are marked *unverified* in the MIDI map panel: headphone CUE, Smart CFX, Smart Fader, browse push, shifted pad layers and jog search. The **DDJ-FLX10** map follows the shared Pioneer DDJ layout but **has not been checked on real FLX10 hardware**. If a control doesn't respond, open **DJ Decks → MIDI map & learn**, click *Learn* and move the control; the new address is saved. The FLX10's on-jog displays use a proprietary protocol, so they are drawn on screen only.
+**Mapping provenance**
+
+| Controller | Source | Bindings |
+| --- | --- | --- |
+| DDJ-FLX4 | Pioneer DJ / AlphaTheta *DDJ-FLX4 List of MIDI messages* (Ver 1.0). It was parsed into `tests/fixtures/ddj-flx4-midi-list.json`, and a test checks that every MIDI-IN in that list is bound, that nothing is invented, and that LEDs exist exactly where the list has MIDI-OUT. | 377, all `vendor list` |
+| DDJ-FLX10 | The official list as transcribed by two independent projects (openwave-studio/opendj and alex-foster-personal/opendj), cross-checked against a Mixxx FLX10 mapping that was tested on the hardware. | 386 `list + HW`, 542 `list`, 32 `list (1 source)` |
+
+The MIDI map panel (**DJ Decks → MIDI map**) shows the source of every binding. **Monitor** shows raw incoming MIDI and flags unmapped messages. *Learn* re-addresses a control; its LED moves with it.
+
+**SHIFT.** The FLX4/FLX10 apply SHIFT in firmware: shifted controls send their own notes, and shifted pads arrive on the next MIDI channel. The app uses the hardware labels: SHIFT+PLAY stutter, SHIFT+CUE back to start, SHIFT+IN/OUT halve/double, SHIFT+CUE/LOOP CALL ±1-beat jump, SHIFT+channel CUE tap tempo, SHIFT+LOAD instant double, SHIFT+SYNC tempo range, SHIFT+SMART CFX/FADER cycle CFX / crossfader curve, SHIFT+browse 8 rows.
+
+**Hardware-mixed controls.** On both controllers, mic level and EQ, booth level, and on the FLX4 master and headphone level act on the controller's own audio interface. They are shown in the UI but not applied a second time in software.
+
+**Outputs.** On the FLX4 the level meters use the vendor colour bands, the "track loaded" illumination is driven, and vinyl mode is reported. On the FLX10 the pads are lit in RGB. Its jog displays receive the playhead, cue marker, BPM, tempo %, remaining time, key and key shift, plus the MASTER/SYNC/KEY LOCK indicators, all over MIDI channel 16. Only the waveform bitmap needs Pioneer's HID protocol, and it is not sent. With *Headphones → outputs 3/4* the cue mix uses the controller's channels 3/4 (multichannel output).
+
+**Known gaps.** The FLX10 SLICER and FREEZE pad layers are not mapped. The DECK 3/4 layer buttons disagree between sources, so the layer is inferred from the incoming MIDI channel. The FLX10 vendor PDF could not be downloaded here, so FLX10 bindings labelled `list` / `list (1 source)` should be confirmed on hardware with Monitor.
 
 ---
 
