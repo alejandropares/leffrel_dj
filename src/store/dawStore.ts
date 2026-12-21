@@ -43,6 +43,12 @@ interface DawState {
   grid: Beat;
   pxPerBeat: number;
 
+  /** True while the master clock drives the project tempo (Deck master mode): undo / redo keep the live tempo. */
+  tempoExternal: boolean;
+  /** Tempo pushed by the master clock: no undo step. */
+  setTempoFromClock(bpm: number): void;
+  /** Replaces the whole project (opening a file): clears history and selection. */
+  replaceProject(project: Project, view?: Partial<Pick<DawState, 'grid' | 'pxPerBeat'>>): void;
   /** Applies a project change. Changes sharing `mergeKey` within ~1 s are one undo step (drags, knobs). */
   update(fn: (p: Project) => Project, mergeKey?: string): void;
   undo(): void;
@@ -106,6 +112,17 @@ export const useDawStore = create<DawState>((set, get) => {
     view: 'arrange',
     grid: 1,
     pxPerBeat: 32,
+    tempoExternal: false,
+
+    setTempoFromClock(bpm) {
+      const project = get().project;
+      if (Math.abs(project.bpm - bpm) < 1e-6) return;
+      set({ project: { ...project, bpm } });
+    },
+    replaceProject(project, view = {}) {
+      lastMerge = null;
+      set({ project, past: [], future: [], selectedTrackId: null, selectedClipIds: [], editing: null, instrumentTrackId: null, ...view });
+    },
 
     update(fn, mergeKey) {
       const before = get().project;
@@ -125,18 +142,21 @@ export const useDawStore = create<DawState>((set, get) => {
       const previous = past.at(-1);
       if (!previous) return;
       lastMerge = null;
-      set({ project: previous, past: past.slice(0, -1), future: [project, ...future] });
+      const restored = get().tempoExternal ? { ...previous, bpm: project.bpm } : previous;
+      set({ project: restored, past: past.slice(0, -1), future: [project, ...future] });
     },
     redo() {
       const { past, project, future } = get();
       const next = future[0];
       if (!next) return;
       lastMerge = null;
-      set({ project: next, past: [...past, project], future: future.slice(1) });
+      const restored = get().tempoExternal ? { ...next, bpm: project.bpm } : next;
+      set({ project: restored, past: [...past, project], future: future.slice(1) });
     },
     set(patch) {
       set(patch);
     },
+
 
     addTrack(kind, options = {}) {
       const count = get().project.tracks.filter((t) => (kind === 'audio' ? t.kind === 'audio' : t.instrument?.type === kind)).length + 1;

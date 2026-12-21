@@ -16,6 +16,8 @@ interface LibraryState {
   items: LibraryItem[];
   selectedIndex: number;
   add(item: Omit<LibraryItem, 'addedAt'>): LibraryItem;
+  /** Replaces the whole library (opening a project). */
+  replaceAll(items: LibraryItem[]): void;
   setAnalysis(id: string, analysis: TrackAnalysis): void;
   remove(id: string): void;
   select(index: number): void;
@@ -30,6 +32,9 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const full: LibraryItem = { ...item, addedAt: Date.now() };
     set((state) => ({ items: [...state.items.filter((i) => i.id !== item.id), full] }));
     return full;
+  },
+  replaceAll(items) {
+    set({ items, selectedIndex: 0 });
   },
   setAnalysis(id, analysis) {
     set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, analysis } : i)) }));

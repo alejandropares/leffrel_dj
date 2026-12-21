@@ -159,6 +159,59 @@ export class Deck {
     this.player.seek(firstBeat);
   }
 
+  /**
+   * Restores saved deck state after `load()` (opening a project): cues, loop,
+   * tempo, key, modes, stem levels and the playhead. Never starts playback.
+   */
+  restore(saved: {
+    position: number;
+    cuePoint: number;
+    hotCues: DeckSnapshot['hotCues'];
+    hotCuePage: 0 | 1;
+    loop: DeckSnapshot['loop'];
+    tempoSlider: number;
+    tempoRange: TempoRange;
+    rate: number;
+    tempoReset: boolean;
+    keyLock: boolean;
+    keyShift: number;
+    quantize: boolean;
+    slip: boolean;
+    vinyl: boolean;
+    synced: boolean;
+    mixPoint: number | null;
+    stems: Pick<StemSlotState, 'gain' | 'muted' | 'soloed' | 'phaseInverted'>[];
+    stemGroups: Record<StemGroup, boolean>;
+  }): void {
+    if (!this.state.loaded) return;
+    const hotCues = Array.from({ length: HOT_CUE_COUNT }, (_, i) => saved.hotCues[i] ?? null);
+    const stems = this.state.stems.map((s, i) => ({ ...s, ...(saved.stems[i] ?? {}) }));
+    const loop = saved.loop && saved.loop.end > saved.loop.start ? saved.loop : null;
+    this.patch({
+      cuePoint: clamp(saved.cuePoint, 0, this.state.duration),
+      hotCues,
+      hotCuePage: saved.hotCuePage,
+      loop: null,
+      tempoRange: saved.tempoRange,
+      tempoSlider: saved.tempoSlider,
+      tempoReset: saved.tempoReset,
+      quantize: saved.quantize,
+      vinyl: saved.vinyl,
+      synced: saved.synced,
+      mixPoint: saved.mixPoint,
+      stems,
+      stemGroups: { ...saved.stemGroups },
+    });
+    this.setRate(saved.rate);
+    this.setKeyLock(saved.keyLock);
+    this.setSlip(saved.slip);
+    this.setKeyShift(saved.keyShift);
+    this.pushStemGains();
+    if (loop) this.applyLoop(loop.start, loop.end);
+    if (loop && !loop.active) this.exitLoop();
+    this.seek(saved.position);
+  }
+
   eject(): void {
     if (this.state.playing) return; // Pioneer behaviour: can't unload a playing deck
     this.player.unload();
@@ -675,7 +728,7 @@ export class Deck {
 }
 
 /** Sums a track's stems into one buffer for analysis. */
-async function mixdown(track: LoadableTrack): Promise<AudioBuffer> {
+export async function mixdown(track: LoadableTrack): Promise<AudioBuffer> {
   if (track.stems.length === 1) return track.stems[0]!.buffer;
   const first = track.stems[0]!.buffer;
   const length = Math.max(...track.stems.map((s) => s.buffer.length));

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { AudioEngine } from '@/engine/AudioEngine';
 import { LevelMeter } from '@/components/controls/LevelMeter';
 import { useAppStore, WORKSPACES } from '@/store/appStore';
+import { ClockStatus } from './ClockStatus';
+import { ProjectMenu } from './ProjectMenu';
 
 function BackendChip() {
   const backend = useAppStore((s) => s.backend);
@@ -43,17 +45,6 @@ function BackendChip() {
   );
 }
 
-function MasterTempo() {
-  const [bpm, setBpm] = useState(120);
-  useEffect(() => AudioEngine.get().clock.onTempo(setBpm), []);
-  return (
-    <div className="flex items-baseline gap-1 rounded bg-[#05060a] px-2 py-0.5 font-mono ring-1 ring-edge" title="Master clock tempo">
-      <span className="text-sm text-cyan">{bpm.toFixed(2)}</span>
-      <span className="text-[9px] text-muted">BPM</span>
-    </div>
-  );
-}
-
 /** Persistent workspace switcher with master tempo, master meter and backend status. */
 export function TopBar() {
   const workspace = useAppStore((s) => s.workspace);
@@ -80,6 +71,7 @@ export function TopBar() {
         <div className="h-5 w-5 rounded bg-gradient-to-br from-cyan via-magenta to-amber" />
         <span className="text-sm font-bold tracking-tight">Leffrel</span>
       </div>
+      <ProjectMenu />
       <nav className="flex gap-1 rounded-lg bg-bg p-1 ring-1 ring-edge">
         {WORKSPACES.map((w) => (
           <button
@@ -93,7 +85,7 @@ export function TopBar() {
         ))}
       </nav>
       <div className="flex-1" />
-      <MasterTempo />
+      <ClockStatus />
       <div className="flex items-center gap-1.5" title="Master output">
         <span className="text-[9px] text-muted">MST</span>
         {engineReady && <LevelMeter meter={AudioEngine.get().masterMeter} height={28} width={10} segments={8} />}

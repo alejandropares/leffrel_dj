@@ -4,7 +4,7 @@ import { useDawStore } from '@/store/dawStore';
 import { useInstrumentsStore } from '@/store/instrumentsStore';
 import { DrumSampler } from './drums/DrumSampler';
 import { ensureDefaultKit, PAD_COUNT } from './drums/kit';
-import { patternToNotes, STEP_BEATS, stepTime } from './drums/pattern';
+import { patternToNotes, STEP_BEATS } from './drums/pattern';
 import { defaultMixer, emptyProject, uid, type Project } from './model';
 import { renderProject } from './render';
 import { PolySynth } from './synth/PolySynth';
@@ -23,8 +23,10 @@ class RackImpl {
   meter: MeterTap | null = null;
   private output: GainNode | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private startTime = 0;
+  /** Unswung time of the next step to schedule. */
+  private gridTime = 0;
   private nextStep = 0;
+  private played: { step: number; time: number }[] = [];
   private listeners = new Set<() => void>();
   playing = false;
 
@@ -63,12 +65,20 @@ class RackImpl {
   }
 
   // ---------------------------------------------------------------- sequencer
+  /**
+   * Starts the pattern. When the master clock is running (a deck or the DAW
+   * playing) the first step lands on its next beat, so the beat is in phase.
+   */
   start(): void {
     if (this.playing || !this.drums) return;
-    const ctx = AudioEngine.get().ctx;
-    void AudioEngine.get().resume();
-    this.startTime = ctx.currentTime + 0.05;
+    const engine = AudioEngine.get();
+    void engine.resume();
+    const ctx = engine.ctx;
+    const clock = engine.clock;
+    const soon = ctx.currentTime + 0.05;
+    this.gridTime = clock.running ? Math.max(soon, clock.timeOfBeat(Math.ceil(clock.beatAtTime(soon)))) : soon;
     this.nextStep = 0;
+    this.played = [];
     this.playing = true;
     this.tick();
     this.timer = setInterval(() => this.tick(), TICK_MS);
@@ -79,34 +89,41 @@ class RackImpl {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.playing = false;
+    this.played = [];
     this.emit();
   }
 
   /** Step currently heard (for the running light), or −1. */
   currentStep(): number {
     if (!this.playing) return -1;
-    const ctx = AudioEngine.get().ctx;
-    const pattern = useInstrumentsStore.getState().pattern;
-    const elapsedSteps = Math.floor(((ctx.currentTime - this.startTime) * this.bpm) / 60 / STEP_BEATS);
-    return elapsedSteps < 0 ? -1 : elapsedSteps % pattern.steps;
+    const now = AudioEngine.get().ctx.currentTime;
+    let step = -1;
+    for (const p of this.played) if (p.time <= now) step = p.step;
+    return step;
   }
 
+  /**
+   * Incremental lookahead scheduling: every step's duration is taken from
+   * the tempo at the moment it is scheduled, so tempo changes from the
+   * master clock (DJ tempo fader, DAW BPM) apply on the next step.
+   */
   private tick(): void {
     const drums = this.drums;
     if (!drums) return;
     const ctx = AudioEngine.get().ctx;
     const { pattern } = useInstrumentsStore.getState();
-    const spb = 60 / this.bpm;
     const horizon = ctx.currentTime + LOOKAHEAD_S;
-    for (;;) {
-      const bar = Math.floor(this.nextStep / pattern.steps);
+    while (this.gridTime <= horizon) {
+      const stepSeconds = (STEP_BEATS * 60) / this.bpm;
       const step = this.nextStep % pattern.steps;
-      const time = this.startTime + (bar * pattern.steps * STEP_BEATS + stepTime(step, pattern.swing)) * spb;
-      if (time > horizon) break;
+      const time = this.gridTime + (step % 2 === 1 ? pattern.swing * stepSeconds : 0);
       for (let pad = 0; pad < PAD_COUNT; pad++) {
         const velocity = pattern.grid[pad]?.[step] ?? 0;
         if (velocity > 0) drums.trigger(pad, velocity, time);
       }
+      this.played.push({ step, time });
+      if (this.played.length > 64) this.played.splice(0, this.played.length - 64);
+      this.gridTime += stepSeconds;
       this.nextStep++;
     }
   }

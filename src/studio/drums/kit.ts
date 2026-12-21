@@ -224,6 +224,16 @@ export function registerSample(name: string, buffer: AudioBuffer): string {
   return id;
 }
 
+/** Built-in kit sounds are re-synthesized on start, so projects don't store them. */
+export const isBuiltinSample = (id: string | null) => Boolean(id?.startsWith('kit:'));
+
+/** Puts a sample back under its saved id (opening a project). */
+export function restoreSample(id: string, name: string, buffer: AudioBuffer): void {
+  bank.set(id, { name, buffer });
+  const n = Number(/^user:(\d+):/.exec(id)?.[1]);
+  if (Number.isFinite(n)) userCounter = Math.max(userCounter, n);
+}
+
 /** A reversed copy, cached per buffer. */
 export function reversedBuffer(buffer: AudioBuffer): AudioBuffer {
   let rev = reversed.get(buffer);

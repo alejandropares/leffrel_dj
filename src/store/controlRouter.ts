@@ -746,6 +746,42 @@ export function setControllerModel(model: ControllerModel): void {
   e.midi.setPreferredProfile(model);
 }
 
+/**
+ * Pushes the whole DJ mixer state from the store into the engine (start-up
+ * and opening a project): channels, crossfader, master / sampler / headphone
+ * levels, Color FX type, FX part, Beat FX and the controller layout.
+ */
+export function applyDjState(): void {
+  const e = engine();
+  const state = dj();
+  state.channels.forEach((c, i) => {
+    const ch = e.channel(i);
+    ch.setTrim(c.trim);
+    ch.setEq('high', c.eqHigh);
+    ch.setEq('mid', c.eqMid);
+    ch.setEq('low', c.eqLow);
+    ch.setColorFx(c.colorFx);
+    ch.setFader(c.fader);
+    ch.setCue(c.cue);
+    ch.setColorFxType(state.colorFxType);
+    e.setCrossfaderAssign(i, c.assign);
+  });
+  e.setMasterLevel(state.masterLevel);
+  e.setSamplerVolume(state.samplerVolume);
+  e.setCrossfader(state.crossfader);
+  e.setCrossfaderCurve(state.crossfaderCurve);
+  e.cue.setMix(state.headphoneMix);
+  e.cue.setLevel(state.headphoneLevel);
+  e.setFxPart(state.fxPart === null ? null : STEM_GROUPS[state.fxPart]!);
+  applyBeatFx();
+  const layer = state.layer;
+  if (e.midi && profileById(state.controller)) {
+    e.setEqKillDepth(profileById(state.controller).eqKillDb);
+    e.midi.setPreferredProfile(state.controller);
+  }
+  dj().set({ layer });
+}
+
 /** Connects engine, MIDI, feedback and stores. Returns a disposer. */
 export function wireEngine(engineInstance: AudioEngine): () => void {
   const disposers: (() => void)[] = [];
@@ -754,23 +790,7 @@ export function wireEngine(engineInstance: AudioEngine): () => void {
     state.setDeck(deck.snapshot);
     disposers.push(deck.subscribe((snap) => dj().setDeck(snap)));
   });
-  // Push initial mixer state into the engine.
-  state.channels.forEach((c, i) => {
-    const ch = engineInstance.channel(i);
-    ch.setTrim(c.trim);
-    ch.setEq('high', c.eqHigh);
-    ch.setEq('mid', c.eqMid);
-    ch.setEq('low', c.eqLow);
-    ch.setColorFx(c.colorFx);
-    ch.setFader(c.fader);
-    ch.setCue(c.cue);
-  });
-  engineInstance.setMasterLevel(state.masterLevel);
-  engineInstance.setSamplerVolume(state.samplerVolume);
-  engineInstance.setCrossfader(state.crossfader);
-  engineInstance.setCrossfaderCurve(state.crossfaderCurve);
-  applyBeatFx();
-  setControllerModel(state.controller);
+  applyDjState();
 
   const feedback = new ControllerFeedback(engineInstance.midi, readFeedbackState);
   feedback.start();

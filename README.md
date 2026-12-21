@@ -48,7 +48,8 @@ Other scripts:
 electron/                  Electron main process (CommonJS, sandboxed renderer)
   main.ts                  Window, CSP, Web MIDI permissions, lifecycle
   preload.ts               contextBridge → window.leffrel (typed by shared/ipc.ts)
-  ipcHandlers.ts           File dialogs, read/write, stem export, backend status/restart
+  ipcHandlers.ts           File dialogs, read/write, stem export, backend status/restart, project:* channels
+  projectFiles.ts          Project folders: content-addressed audio/, atomic project.json, pruning, recent list
   fileAccess.ts            Allow-list: the renderer can only touch files the user picked or dropped
   pythonBackend.ts         Spawns uvicorn on a free loopback port, health-checks, streams logs
 shared/ipc.ts              IPC channel names + LeffrelBridge interface (used by both sides)
@@ -71,14 +72,17 @@ src/                       React renderer
     fx/BeatFx.ts           16 tempo-synced Beat FX (Delay … Möbius) with release-FX tails, insertable on any
                            channel, the FX part, the sampler or master
     analysis/keyDetection.ts  Chroma + Krumhansl key estimate, Camelot, harmonic key-sync maths
-    MasterClock.ts         Global BPM / beat clock (follows the master deck or runs freely)
+    MasterClock.ts         Unified clock: DAW master / Deck master (auto or manual) / independent, phase lock
     CueOutput.ts           Headphone mix routed to a second audio device (setSinkId)
     analysis/              Web Worker: 3-band RGB waveform + BPM / beatgrid detection
-    wav.ts                 16/24/32-bit float WAV encoder
+    wav.ts                 WAV encoder (16/24/32f) and decoder (PCM 8–32, float 32/64, EXTENSIBLE)
   studio/                  DAW + instruments engine (runs live and in OfflineAudioContext)
     model.ts               Beat-based project model, clip split/trim, playback event collection (pure)
     graph.ts               ProjectGraph: channel strips, instruments, returns, master; schedules events
-    mixer.ts               ChannelStrip (3-band EQ, compressor, pan, fader, sends), reverb + delay returns
+    mixer.ts               ChannelStrip (3-band EQ, compressor, insert FX chain, pan, fader, sends), returns
+    fx/                    Insert effects (AudioEffectNode): Reverb, Tape/Sync Delay, Multimode Filter,
+                           Saturation, Chorus; pure chain helpers (add / remove / move / bypass / params)
+    clockLink.ts           Keeps the DAW tempo and the master clock in step (both directions, loop-guarded)
     StudioEngine.ts        Realtime transport: lookahead scheduler, loop, metronome, monitoring, MIDI record
     render.ts              Offline mixdown / bounce with the same graph
     synth/                 PolySynth, VoiceAllocator, parameters, factory presets
@@ -93,6 +97,8 @@ src/                       React renderer
   store/
     controlRouter.ts       The one place where UI and hardware events change the engine; LED feedback
     djStore / libraryStore / decomposerStore / dawStore / appStore (zustand)
+  project/                 Save / open: format.ts (project.json schema), assets.ts (hashing, WAV),
+                           storage.ts (Electron / File System Access / memory), serialize.ts, projectStore.ts
   services/                Backend client (REST + SSE), audio import
   components/              Workspace switcher, DJ controllers, Decomposer, Arrange, shared controls
     daw/                   Timeline (canvas), piano roll, mixer view, instrument drawer, transport bar
@@ -194,6 +200,57 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
 - **Step sequencer.** 16 or 32 steps per pad. Shift-click places an accent, and you can drag to paint. Swing is adjustable, and the tempo is shared with the DAW. *Send to DAW* makes a drum track with 4 bars of the pattern. *Bounce to DJ sampler* renders the loop onto a DJ sampler slot. *To library* and *WAV* are also available.
 - **Playing it.** The on-screen piano, USB MIDI keyboards (the DDJ controllers are ignored here) or the computer keyboard: A–; are the white keys and W E T Y U O P the black keys, Z / X change octave and C / V change velocity.
 
+## Projects, master clock and FX rack
+
+**Projects.** A project is a folder:
+
+```
+My Set/
+  project.json   DAW tracks, clips (position, trim, fades, gain), mixer + insert FX chains, instrument tracks,
+                 library, DJ decks (track, hot cues, cue, loop, tempo, key lock / shift, stem states), DJ mixer,
+                 DJ sampler, Instruments rack (synth, kit, pattern), user drum samples, master clock
+  audio/         every referenced audio buffer as a 32-bit float .wav, named <sha256-16>-<name>.wav
+```
+
+- **Header.** The project name sits next to the logo, with `*` while there are unsaved changes. The menu has Save (Ctrl/⌘+S), Save As… (Ctrl/⌘+Shift+S), Open… (Ctrl/⌘+O) and Recent.
+- **Saving.** Audio is content-addressed, so identical audio is stored once, and re-saving writes only audio the folder doesn't have yet. `project.json` is written last and atomically (temp file + rename), and audio that is no longer referenced is removed. Only files matching the asset pattern are ever deleted.
+- **Opening.** Playback is stopped first (DAW, rack, decks, sampler). The audio is decoded at its original sample rate, then the library, arrangement, instruments, DJ mixer and decks are restored (waveforms are recomputed). A progress overlay appears if this takes more than 100 ms.
+- **Closing.** The desktop app asks Save / Don't Save / Cancel when the window closes with unsaved changes. The browser build uses the leave-page prompt, and saves through the File System Access API in Chromium.
+
+**Master clock.** The clock panel in the header (visible from every workspace) shows the mode, the source, BPM, bar.beat, beat LEDs and how many decks are synced.
+
+- **DAW** — the DAW tempo is the master. Synced decks follow it and phase-align to the DAW beat on play and seek.
+- **Deck** (Auto, or a fixed Deck 1–4) — the master deck's effective tempo (tempo fader, pitch bend, sync) drives the DAW BPM, the step sequencer and tempo-synced FX. Starting the DAW waits for the master deck's next beat. Changing the DAW BPM moves the master deck. DAW audio clips are not time-stretched.
+- **Free** — DAW and decks run independently.
+
+**FX rack.** Each mixer channel has an ordered insert chain after EQ and compressor (before pan and fader). Click **FX** in the strip header to expand it.
+
+- *+ Add FX* adds an effect. Reorder with ▲▼ or by dragging, ⏻ bypasses (a 12 ms crossfade, no clicks), ✕ removes, and clicking a name shows its parameters.
+- Effects: **Reverb** (decay, pre-delay, damping, width, wet/dry), **Tape/Sync Delay** (free ms or a beat division synced to the clock, feedback, high-cut, ping-pong, wow, wet/dry), **Multimode Filter** (LP/HP/BP/Notch, cutoff, resonance, 12/24 dB, wet/dry), **Saturation** (tape/tube/hard, drive, tone, output trim, wet/dry), **Chorus** (rate, depth, feedback, wet/dry).
+- Edits are undoable, chains are saved in project.json, and they render identically in *Export WAV*. Removed effects are disconnected and their oscillators stopped.
+
+### Verification checklist
+
+1. **Full save / reopen.**
+   - Import a track and load it on deck 1. Set two hot cues, move the tempo fader and turn on key lock.
+   - In Arrange, drop the track on a lane, move, trim, fade and set gain on the clip, and add a synth track with a MIDI clip.
+   - In Instruments, change the pattern.
+   - The header shows `Untitled *`. Press Ctrl/⌘+S, choose a folder, and check that it contains `project.json` plus `audio/<hash>-<name>.wav`.
+   - Change several things, then Open… the folder (confirm discarding). Everything above comes back, and the name shows without `*`.
+   - Save again without changes: no new files appear in `audio/`.
+2. **Close guard.** Make a change and close the window. Choose *Cancel* (the window stays), then *Save* (it saves and closes).
+3. **Deck drives the DAW.**
+   - Set the clock panel to **Deck / Auto** and play deck 1.
+   - Drag its tempo fader: the header BPM and the DAW BPM field follow live, and the drum sequencer and a synced delay speed up with it.
+   - Type a BPM into the DAW: the deck's tempo moves to it.
+   - Switch to **DAW** and press SYNC on a deck: it follows the DAW BPM. **Free** unlinks both.
+4. **FX rack.**
+   - In Arrange → Mixer, expand **FX** on a track and add Delay, Reverb and Filter.
+   - Reorder by dragging, bypass the delay, and change filter cutoff and mix. Ctrl/⌘+Z undoes each step.
+   - Save, reopen, and check that the chain order, bypass states and parameter values are identical. *Export WAV* includes the FX.
+
+Automated: `npm test` covers the chain helpers, effect DSP helpers, clock modes, the WAV codec round trip and project folders. In a dev build, `?storage=memory` keeps projects in memory so browser automation can save and reopen without native dialogs.
+
 ### Stem Decomposer screen
 
 Pick a model (Demucs, BS-RoFormer or Mel-Band RoFormer, each marked if its checkpoint still needs downloading) and the optional lead/backing and drum-kit splits, a quality level (Demucs shifts) and an output format. The progress bar is split into the job's stages, each as wide as its share of the work. It shows the running stage, ETA, speed and device, any checkpoint download, and an *estimated* tag when a model is silent. Progress arrives over the all-jobs WebSocket; if that's unavailable the app polls once a second and says so. When the job finishes its stems open below the mix with solo, mute, phase and gain controls. From there you can send them to the DAW, load them onto an FLX10 deck, or export them. The *Separations* list on the right holds queued, running and earlier jobs: drop several files to queue them, click a finished one to reopen it, and hover a job to cancel it, delete it or show its files.
@@ -227,4 +284,4 @@ The MIDI map panel (**DJ Decks → MIDI map**) shows the source of every binding
 
 ## Security model
 
-The renderer is sandboxed with `contextIsolation`, no Node, and a strict CSP. It can read only the files the user opened or dropped, and can write only to locations chosen in a save or folder dialog, or to the app workspace. The stem server listens on `127.0.0.1` only.
+The renderer is sandboxed with `contextIsolation`, no Node, and a strict CSP. It can read only the files the user opened or dropped, and can write only to locations chosen in a save or folder dialog, or to the app workspace. A project folder becomes writable only once it was chosen in Save As / Open (or is on the recent list). Asset file names are checked against the content-addressed pattern, so a renderer can't write or delete outside `audio/`. The stem server listens on `127.0.0.1` only.

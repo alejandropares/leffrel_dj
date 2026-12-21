@@ -1,8 +1,9 @@
-import { app, BrowserWindow, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron';
 import path from 'node:path';
 import { IPC } from '../shared/ipc';
 import { FileAccessPolicy } from './fileAccess';
-import { registerIpcHandlers } from './ipcHandlers';
+import { dirtyWindows, registerIpcHandlers } from './ipcHandlers';
+import { RecentProjects } from './projectFiles';
 import { PythonBackend } from './pythonBackend';
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
@@ -13,6 +14,9 @@ const workspaceDir = path.join(app.getPath('userData'), 'workspace');
 
 const backend = new PythonBackend({ backendDir, workspaceDir });
 const policy = new FileAccessPolicy(workspaceDir);
+const recentProjects = new RecentProjects(path.join(app.getPath('userData'), 'recent-projects.json'));
+/** Windows allowed to close even with unsaved changes (user chose Don't Save, or saving finished). */
+const closeApproved = new WeakSet<BrowserWindow>();
 let mainWindow: BrowserWindow | null = null;
 
 function configureSession(): void {
@@ -68,6 +72,25 @@ function createWindow(): void {
   } else {
     void mainWindow.loadFile(path.join(projectRoot, 'dist', 'index.html'));
   }
+  // Unsaved-changes guard: Save / Don't Save / Cancel before the window closes.
+  const win = mainWindow;
+  win.on('close', (event) => {
+    if (closeApproved.has(win) || !dirtyWindows.get(win.webContents)) return;
+    event.preventDefault();
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'warning',
+      buttons: ['Save', "Don't Save", 'Cancel'],
+      defaultId: 0,
+      cancelId: 2,
+      message: 'Save changes to this project before closing?',
+      detail: 'Your changes will be lost if you don’t save them.',
+    });
+    if (choice === 0) win.webContents.send(IPC.projectSaveBeforeClose);
+    else if (choice === 1) {
+      closeApproved.add(win);
+      win.close();
+    }
+  });
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -78,7 +101,14 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 app.whenReady().then(() => {
   configureSession();
-  registerIpcHandlers(policy, backend);
+  registerIpcHandlers(policy, backend, recentProjects);
+  // The renderer saved after "Save" in the close prompt: now really close.
+  ipcMain.handle(IPC.projectCloseConfirmed, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return;
+    closeApproved.add(win);
+    win.close();
+  });
   backend.on('status', (status) => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(IPC.backendStatusChanged, status);
   });
@@ -97,6 +127,13 @@ app.on('window-all-closed', () => {
 let quitting = false;
 app.on('before-quit', (event) => {
   if (quitting) return;
+  // Let the unsaved-changes guard run first: if a window refuses to close, the quit is cancelled.
+  const blocked = BrowserWindow.getAllWindows().some((w) => dirtyWindows.get(w.webContents) && !closeApproved.has(w));
+  if (blocked) {
+    event.preventDefault();
+    BrowserWindow.getAllWindows().forEach((w) => w.close());
+    return;
+  }
   quitting = true;
   event.preventDefault();
   void backend.stop().finally(() => app.quit());

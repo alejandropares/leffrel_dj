@@ -113,6 +113,18 @@ function TrackHeader({ track, index, selected }: { track: Track; index: number; 
               {track.name}
             </span>
           )}
+          {track.mixer.inserts.length > 0 && (
+            <button
+              className="rounded px-1 text-[8px] font-bold text-cyan ring-1 ring-cyan/40"
+              title={`Inserts: ${track.mixer.inserts.map((e) => e.type + (e.bypass ? ' (bypassed)' : '')).join(' → ')} — open the mixer`}
+              onClick={(e) => {
+                e.stopPropagation();
+                s.set({ view: 'mixer' });
+              }}
+            >
+              FX {track.mixer.inserts.length}
+            </button>
+          )}
           <span className="rounded bg-bg px-1 text-[8px] font-bold uppercase tracking-wider text-muted">{instrumentLabel}</span>
           <button
             className="hidden text-[10px] text-muted hover:text-danger group-hover:block"

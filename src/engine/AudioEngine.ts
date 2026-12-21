@@ -155,6 +155,7 @@ export class AudioEngine {
       this.beatFx.setBpm(bpm);
       this.channels.forEach((c) => c.setBpm(bpm));
     });
+    this.clock.onTransport(() => this.alignToTransport());
     this.clock.start();
     this.syncTimer = setInterval(() => this.tick(), SYNC_LOOP_MS);
     await this.midi.init();
@@ -340,26 +341,42 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------- tick
-  /** Picks a master deck, keeps synced decks locked, and runs mix-point links. */
+  /** Picks a master deck, keeps synced decks locked to the clock, and runs mix-point links. */
   private tick(): void {
-    const current = this.clock.master;
-    if (!current || !current.snapshot.loaded || (!current.snapshot.playing && this.decks.some((d) => d.snapshot.playing))) {
-      const candidate = this.decks.find((d) => d.snapshot.playing && d.snapshot.bpm > 0) ?? null;
-      if (candidate && candidate !== current) this.clock.setMasterDeck(candidate);
+    const clock = this.clock;
+    if (clock.selection === 'auto') {
+      const current = clock.master;
+      if (!current || !current.snapshot.loaded || (!current.snapshot.playing && this.decks.some((d) => d.snapshot.playing))) {
+        const candidate = this.decks.find((d) => d.snapshot.playing && d.snapshot.bpm > 0) ?? null;
+        if (candidate && candidate !== current) clock.setMasterDeck(candidate);
+      }
+    } else if (clock.master !== this.decks[clock.selection]) {
+      clock.setMasterDeck(this.decks[clock.selection] ?? null);
     }
-    const master = this.clock.master;
-    if (master && master.snapshot.bpm > 0) {
-      const masterBpm = master.currentBpm;
+
+    // In DAW mode every SYNCed deck (the master one too) follows the clock tempo;
+    // otherwise SYNCed decks follow the master deck.
+    const master = clock.mode === 'daw' ? null : clock.master;
+    const referenceBpm = clock.mode === 'daw' ? clock.bpm : master && master.snapshot.bpm > 0 ? master.currentBpm : 0;
+    if (referenceBpm > 0) {
       for (const deck of this.decks) {
         if (deck === master || !deck.snapshot.synced || !deck.snapshot.loaded) continue;
-        // Re-lock tempo when the master's tempo moves (phase is aligned on the SYNC press).
-        let target = masterBpm;
+        // Re-lock tempo when the reference moves (phase is aligned on SYNC and on DAW play / seek).
+        let target = referenceBpm;
         while (target / deck.snapshot.bpm > 1.5) target /= 2;
         while (target / deck.snapshot.bpm < 0.67) target *= 2;
-        if (Math.abs(deck.currentBpm - target) > 0.005) deck.syncTo(masterBpm, null);
+        if (Math.abs(deck.currentBpm - target) > 0.005) deck.syncTo(referenceBpm, null);
       }
     }
     this.runMixPointLinks();
+  }
+
+  /** DAW mode: when the DAW starts or jumps, SYNCed playing decks snap to its beat phase. */
+  private alignToTransport(): void {
+    if (this.clock.mode !== 'daw' || !this.clock.running) return;
+    for (const deck of this.decks) {
+      if (deck.snapshot.synced && deck.snapshot.playing) deck.syncTo(this.clock.bpm, this.clock.beat);
+    }
   }
 
   /**
@@ -386,9 +403,13 @@ export class AudioEngine {
     });
   }
 
-  /** SYNC button: lock tempo and phase to the master deck (or become master). */
+  /** SYNC button: lock tempo and phase to the clock (DAW mode) or to the master deck (or become master). */
   syncDeck(index: number): void {
     const deck = this.deck(index);
+    if (this.clock.mode === 'daw') {
+      deck.syncTo(this.clock.bpm, this.clock.running ? this.clock.beat : null);
+      return;
+    }
     const master = this.clock.master;
     if (master && master !== deck && master.snapshot.loaded) {
       deck.syncTo(master.currentBpm, master.snapshot.playing ? master.beatAt() : null);
@@ -406,7 +427,9 @@ export class AudioEngine {
     deck.keySyncTo(reference?.playingKey ?? null);
   }
 
+  /** MASTER button. With a fixed deck-master selection, the selection moves to this deck. */
   setMasterDeck(index: number): void {
+    if (this.clock.selection !== 'auto') this.clock.setSelection(index as DeckIndex);
     this.clock.setMasterDeck(this.deck(index));
   }
 

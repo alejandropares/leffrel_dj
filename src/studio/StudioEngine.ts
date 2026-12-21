@@ -1,4 +1,5 @@
 import { AudioEngine } from '@/engine/AudioEngine';
+import type { TransportSource } from '@/engine/MasterClock';
 import { useDawStore } from '@/store/dawStore';
 import { ensureDefaultKit } from './drums/kit';
 import { ProjectGraph } from './graph';
@@ -43,7 +44,7 @@ type Listener = () => void;
  * playback, live monitoring of the armed (or selected) instrument track and
  * MIDI recording.
  */
-class StudioEngineImpl {
+class StudioEngineImpl implements TransportSource {
   private graph: ProjectGraph | null = null;
   private project: Project | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -76,6 +77,7 @@ class StudioEngineImpl {
     await engine.init();
     await ensureDefaultKit(this.ctx.sampleRate);
     this.graph = new ProjectGraph(this.ctx, engine.studioBus);
+    engine.clock.setTransport(this);
     this.apply(useDawStore.getState().project);
     useDawStore.subscribe((state) => this.apply(state.project));
   }
@@ -98,20 +100,49 @@ class StudioEngineImpl {
     this.project = project;
     this.graph?.sync(project);
     if (!this.playing || !previous || this.committing) return;
-    // Timing-relevant edits re-anchor playback at the current position (a 5 ms crossfade).
-    const timingChanged =
-      previous.bpm !== project.bpm ||
+    // Arrangement edits re-anchor playback at the current position (a 5 ms crossfade).
+    const arrangementChanged =
       previous.loop !== project.loop ||
       previous.tracks.length !== project.tracks.length ||
       previous.tracks.some((t, i) => t.clips !== project.tracks[i]?.clips || t.id !== project.tracks[i]?.id);
-    if (timingChanged) this.relocate(this.position());
+    if (arrangementChanged) this.relocate(this.positionAt(this.ctx.currentTime, previous.bpm));
+    // A tempo-only change (typing a BPM, or a DJ tempo fader in Deck master mode) is seamless.
+    else if (previous.bpm !== project.bpm) this.retime(previous.bpm, project.bpm);
   }
 
   /** Current playhead in beats (wrapped in the loop while playing). */
   position(): Beat {
     if (!this.playing || !this.project) return this.cursor;
-    const elapsed = Math.max(0, ((this.ctx.currentTime - this.startTime) * this.project.bpm) / 60);
+    return this.positionAt(this.ctx.currentTime, this.project.bpm);
+  }
+
+  private positionAt(time: number, bpm: number): Beat {
+    if (!this.playing) return this.cursor;
+    const elapsed = Math.max(0, ((time - this.startTime) * bpm) / 60);
     return wrapBeat(this.startBeat, elapsed, this.loop);
+  }
+
+  /** TransportSource for the master clock: the beat at a context time, negative offsets during pre-roll. */
+  beatAtTime(time: number): Beat {
+    if (!this.playing || !this.project) return this.cursor;
+    const elapsed = ((time - this.startTime) * this.project.bpm) / 60;
+    return elapsed < 0 ? this.startBeat + elapsed : wrapBeat(this.startBeat, elapsed, this.loop);
+  }
+
+  /**
+   * Re-anchors the running transport at a new tempo without stopping:
+   * keeps the playhead where it is and continues scheduling from the same
+   * beat, so nothing is skipped or played twice. Audio clips already
+   * sounding keep their own speed (no time-stretch on DAW audio).
+   */
+  private retime(oldBpm: number, newBpm: number): void {
+    const now = this.ctx.currentTime;
+    const position = this.positionAt(now, oldBpm);
+    const scheduledAhead = Math.max(0, this.scheduledElapsed - ((now - this.startTime) * oldBpm) / 60);
+    this.startBeat = position;
+    this.startTime = now;
+    this.scheduledElapsed = scheduledAhead;
+    void newBpm;
   }
 
   async play(from: Beat = this.cursor): Promise<void> {
@@ -123,11 +154,12 @@ class StudioEngineImpl {
     const loop = project.loop;
     this.loop = loop.enabled && loop.end > loop.start && from < loop.end ? { start: loop.start, end: loop.end } : null;
     this.startBeat = from;
-    this.startTime = this.ctx.currentTime + 0.04;
+    this.startTime = this.ctx.currentTime + 0.04 + this.phaseDelay(from, project.bpm, this.ctx.currentTime + 0.04);
     this.scheduledElapsed = 0;
     this.playing = true;
     this.tick();
     this.timer = setInterval(() => this.tick(), TICK_MS);
+    AudioEngine.get().clock.notifyTransport();
     this.emit();
   }
 
@@ -143,6 +175,7 @@ class StudioEngineImpl {
     this.stopScheduling();
     this.graph?.stopAll();
     if (this.recording) this.finishRecording();
+    AudioEngine.get().clock.notifyTransport();
     this.emit();
   }
 
@@ -158,6 +191,18 @@ class StudioEngineImpl {
       this.cursor = target;
       this.emit();
     }
+  }
+
+  /**
+   * Deck master mode: wait (less than one beat) so the DAW starts in phase
+   * with the playing master deck's beatgrid.
+   */
+  private phaseDelay(from: Beat, bpm: number, startTime: number): number {
+    const clock = AudioEngine.get().clock;
+    if (clock.mode !== 'deck' || !clock.followingDeck || !clock.running) return 0;
+    const frac = (x: number) => ((x % 1) + 1) % 1;
+    const waitBeats = frac(frac(from) - frac(clock.beatAtTime(startTime)));
+    return (waitBeats * 60) / bpm;
   }
 
   private relocate(beat: Beat): void {

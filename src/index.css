@@ -36,6 +36,7 @@ body {
 .app-drag {
   -webkit-app-region: drag;
 }
+.app-no-drag,
 .app-drag button,
 .app-drag select,
 .app-drag input {

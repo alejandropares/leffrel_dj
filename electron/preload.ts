@@ -17,6 +17,22 @@ const bridge: LeffrelBridge = {
     writeFilesToDirectory: (directory, files) => ipcRenderer.invoke(IPC.writeFilesToDirectory, directory, files),
     revealInFolder: (filePath) => ipcRenderer.invoke(IPC.revealInFolder, filePath),
   },
+  project: {
+    saveAs: (suggestedName) => ipcRenderer.invoke(IPC.projectSaveAs, suggestedName),
+    save: (dir, json, keepAssets) => ipcRenderer.invoke(IPC.projectSave, dir, json, keepAssets),
+    load: (projectPath) => ipcRenderer.invoke(IPC.projectLoad, projectPath),
+    getRecent: () => ipcRenderer.invoke(IPC.projectGetRecent),
+    listAssets: (dir) => ipcRenderer.invoke(IPC.projectListAssets, dir),
+    writeAsset: (dir, file, data) => ipcRenderer.invoke(IPC.projectWriteAsset, dir, file, data),
+    readAsset: (dir, file) => ipcRenderer.invoke(IPC.projectReadAsset, dir, file),
+    setDirty: (dirty, title) => ipcRenderer.invoke(IPC.projectSetDirty, dirty, title),
+    onSaveBeforeClose: (listener) => {
+      const handler = () => listener();
+      ipcRenderer.on(IPC.projectSaveBeforeClose, handler);
+      return () => ipcRenderer.removeListener(IPC.projectSaveBeforeClose, handler);
+    },
+    confirmClose: () => ipcRenderer.invoke(IPC.projectCloseConfirmed),
+  },
   backend: {
     getStatus: () => ipcRenderer.invoke(IPC.backendStatus),
     restart: () => ipcRenderer.invoke(IPC.backendRestart),

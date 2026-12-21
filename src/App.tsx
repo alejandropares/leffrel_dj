@@ -10,6 +10,10 @@ import { addToLibrary, importDropped } from '@/services/audioImport';
 import { backendUrl, getHealth } from '@/services/backendClient';
 import { useAppStore } from '@/store/appStore';
 import { wireEngine } from '@/store/controlRouter';
+import { linkClock } from '@/studio/clockLink';
+import { ProjectBusyOverlay } from '@/components/layout/ProjectMenu';
+import { initProjects } from '@/project/projectStore';
+import { MemoryStorage } from '@/project/storage';
 
 function Toasts() {
   const toasts = useAppStore((s) => s.toasts);
@@ -43,7 +47,17 @@ export function App() {
     engine
       .init()
       .then(() => {
-        unwire = wireEngine(engine);
+        const unwireRouter = wireEngine(engine);
+        const unlinkClock = linkClock(engine.clock);
+        // `?storage=memory` (dev/tests): an in-memory project store, so automation needs no native dialogs.
+        const memory = import.meta.env.DEV && new URLSearchParams(location.search).get('storage') === 'memory' ? new MemoryStorage() : undefined;
+        const stopProjects = initProjects(memory);
+        if (import.meta.env.DEV) void import('@/project/devHook').then((m) => m.installDevHook(memory));
+        unwire = () => {
+          unwireRouter();
+          unlinkClock();
+          stopProjects();
+        };
         setEngineReady(true);
         setSuspended(engine.ctx.state !== 'running');
         engine.ctx.onstatechange = () => setSuspended(engine.ctx.state !== 'running');
@@ -116,6 +130,7 @@ export function App() {
           </button>
         )}
       </main>
+      <ProjectBusyOverlay />
       <Toasts />
     </div>
   );

@@ -17,6 +17,34 @@ export const enum IPC {
   backendStatus = 'backend:status',
   backendRestart = 'backend:restart',
   backendStatusChanged = 'backend:status-changed',
+  projectSave = 'project:save',
+  projectSaveAs = 'project:saveAs',
+  projectLoad = 'project:load',
+  projectGetRecent = 'project:getRecent',
+  projectListAssets = 'project:listAssets',
+  projectWriteAsset = 'project:writeAsset',
+  projectReadAsset = 'project:readAsset',
+  projectSetDirty = 'project:setDirty',
+  /** main → renderer: the window is closing with unsaved changes and the user chose Save. */
+  projectSaveBeforeClose = 'project:saveBeforeClose',
+  projectCloseConfirmed = 'project:closeConfirmed',
+}
+
+/** A project folder on disk: `<dir>/project.json` + `<dir>/audio/*.wav`. */
+export interface ProjectLocationInfo {
+  /** Absolute path of the project folder. */
+  path: string;
+  /** Folder name, used as the project name. */
+  name: string;
+}
+
+export interface LoadedProjectFile extends ProjectLocationInfo {
+  /** Contents of project.json. */
+  json: string;
+}
+
+export interface RecentProject extends ProjectLocationInfo {
+  savedAt: number;
 }
 
 export interface AudioFileRef {
@@ -63,6 +91,22 @@ export interface LeffrelBridge {
     saveFileDialog(options: { defaultName: string; filters?: FileFilter[] }): Promise<string | null>;
     writeFilesToDirectory(directory: string, files: NamedBinary[]): Promise<string[]>;
     revealInFolder(path: string): Promise<void>;
+  };
+  project: {
+    /** Folder dialog for a new project folder; returns null when cancelled. */
+    saveAs(suggestedName: string): Promise<ProjectLocationInfo | null>;
+    /** Writes project.json atomically and removes audio files no longer referenced. */
+    save(dir: string, json: string, keepAssets: string[]): Promise<RecentProject>;
+    /** Opens a project folder (dialog when `path` is omitted); null when cancelled. */
+    load(path?: string): Promise<LoadedProjectFile | null>;
+    getRecent(): Promise<RecentProject[]>;
+    listAssets(dir: string): Promise<string[]>;
+    writeAsset(dir: string, file: string, data: ArrayBuffer): Promise<void>;
+    readAsset(dir: string, file: string): Promise<ArrayBuffer>;
+    setDirty(dirty: boolean, title: string): Promise<void>;
+    /** Called when the user chose "Save" in the close-window prompt. */
+    onSaveBeforeClose(listener: () => void): () => void;
+    confirmClose(): Promise<void>;
   };
   backend: {
     getStatus(): Promise<BackendStatus>;

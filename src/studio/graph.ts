@@ -65,7 +65,7 @@ export class ProjectGraph {
         this.tracks.set(track.id, nodes);
       }
       this.syncInstrument(nodes, track);
-      nodes.strip.apply(track.mixer, isAudible(track, project.tracks));
+      nodes.strip.apply(track.mixer, isAudible(track, project.tracks), project.bpm);
     }
     for (const [id, nodes] of this.tracks) {
       if (seen.has(id)) continue;

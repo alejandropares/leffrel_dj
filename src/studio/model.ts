@@ -1,5 +1,6 @@
 import type { WaveformData } from '@/engine/analysis/trackAnalysis';
 import type { DrumKitConfig } from './drums/kit';
+import type { EffectState } from './fx/types';
 import type { SynthParams } from './synth/params';
 
 /**
@@ -61,6 +62,8 @@ export interface MixerSettings {
   comp: { enabled: boolean; threshold: number; ratio: number };
   /** Post-fader send levels to the reverb (0) and delay (1) returns, 0..1. */
   sends: [number, number];
+  /** Insert effects after EQ and compressor, in signal order. */
+  inserts: EffectState[];
 }
 
 export type InstrumentConfig = { type: 'synth'; params: SynthParams } | { type: 'drums'; kit: DrumKitConfig };
@@ -106,6 +109,7 @@ export const defaultMixer = (): MixerSettings => ({
   eq: { low: 0, mid: 0, high: 0 },
   comp: { enabled: false, threshold: -18, ratio: 4 },
   sends: [0, 0],
+  inserts: [],
 });
 
 export const emptyProject = (): Project => ({

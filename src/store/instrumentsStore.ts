@@ -20,6 +20,8 @@ interface InstrumentsState {
   setSteps(steps: 16 | 32): void;
   clearPattern(): void;
   selectPad(pad: number): void;
+  /** Replaces the rack state (opening a project). */
+  replaceAll(state: Pick<InstrumentsState, 'tab' | 'synth' | 'kit' | 'pattern' | 'selectedPad'>): void;
 }
 
 /** The Instruments workspace's own rack (separate from the instruments on DAW tracks). */
@@ -43,4 +45,5 @@ export const useInstrumentsStore = create<InstrumentsState>((set, get) => ({
   setSteps: (steps) => set({ pattern: resizePattern(get().pattern, steps) }),
   clearPattern: () => set({ pattern: { ...get().pattern, grid: get().pattern.grid.map((row) => row.map(() => 0)) } }),
   selectPad: (selectedPad) => set({ selectedPad }),
+  replaceAll: (state) => set({ ...state, synth: cloneParams(state.synth), kit: cloneKit(state.kit) }),
 }));

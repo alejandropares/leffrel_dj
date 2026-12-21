@@ -1,5 +1,7 @@
 import { createReverbImpulse } from '@/engine/dsp';
 import { MeterTap } from '@/engine/MeterTap';
+import { createEffect } from './fx/effects';
+import type { AudioEffectNode, EffectState } from './fx/types';
 import { dbToGain, type MixerSettings, type Project } from './model';
 
 const SMOOTH = 0.015;
@@ -11,8 +13,8 @@ const set = (param: AudioParam, value: number, ctx: BaseAudioContext) => {
 /**
  * One mixer channel:
  *   input → low shelf 200 Hz → bell 1 kHz → high shelf 5 kHz → compressor (bypassable)
- *         → pan → fader (incl. mute/solo) → output
- *                               └→ post-fader sends A (reverb) / B (delay)
+ *         → insert FX chain (ordered, any length) → pan → fader (incl. mute/solo) → output
+ *                                                              └→ post-fader sends A (reverb) / B (delay)
  */
 export class ChannelStrip {
   readonly input: GainNode;
@@ -28,6 +30,9 @@ export class ChannelStrip {
   private readonly compDry: GainNode;
   private readonly pan: StereoPannerNode;
   private readonly fader: GainNode;
+  /** Sum of the compressor's dry / wet paths: where the insert chain starts. */
+  private readonly postComp: GainNode;
+  private inserts: AudioEffectNode[] = [];
 
   constructor(private readonly ctx: BaseAudioContext, destination: AudioNode, sendATarget: AudioNode, sendBTarget: AudioNode) {
     this.input = ctx.createGain();
@@ -55,8 +60,10 @@ export class ChannelStrip {
     this.sendB.gain.value = 0;
 
     this.input.connect(this.low).connect(this.mid).connect(this.high);
-    this.high.connect(this.compDry).connect(this.pan);
-    this.high.connect(this.comp).connect(this.compWet).connect(this.pan);
+    this.postComp = ctx.createGain();
+    this.high.connect(this.compDry).connect(this.postComp);
+    this.high.connect(this.comp).connect(this.compWet).connect(this.postComp);
+    this.postComp.connect(this.pan);
     this.pan.connect(this.fader).connect(this.output).connect(destination);
     this.fader.connect(this.sendA).connect(sendATarget);
     this.fader.connect(this.sendB).connect(sendBTarget);
@@ -64,8 +71,9 @@ export class ChannelStrip {
     if (this.meter) this.output.connect(this.meter.input);
   }
 
-  apply(settings: MixerSettings, audible: boolean): void {
+  apply(settings: MixerSettings, audible: boolean, bpm = 120): void {
     const ctx = this.ctx;
+    this.setInserts(settings.inserts ?? [], bpm);
     set(this.low.gain, settings.eq.low, ctx);
     set(this.mid.gain, settings.eq.mid, ctx);
     set(this.high.gain, settings.eq.high, ctx);
@@ -81,7 +89,46 @@ export class ChannelStrip {
     set(this.sendB.gain, settings.sends[1], ctx);
   }
 
+  /** Live effect instances, in chain order (for meters / tests). */
+  get insertNodes(): readonly AudioEffectNode[] {
+    return this.inserts;
+  }
+
+  /**
+   * Brings the insert chain in line with `states`: existing effects (same id
+   * and type) are updated in place, new ones are created, removed ones are
+   * disposed, and the chain is only re-wired when the order changes.
+   */
+  setInserts(states: EffectState[], bpm: number): void {
+    const previous = this.inserts;
+    const next = states.map((state) => {
+      const existing = previous.find((e) => e.id === state.id && e.type === state.type);
+      if (existing) {
+        existing.setTempo(bpm);
+        existing.deserialize(state);
+        return existing;
+      }
+      return createEffect(this.ctx, state, bpm);
+    });
+    const removed = previous.filter((e) => !next.includes(e));
+    const orderChanged = removed.length > 0 || next.length !== previous.length || next.some((e, i) => e !== previous[i]);
+    if (orderChanged) {
+      this.postComp.disconnect();
+      for (const effect of previous) effect.disconnect();
+      let node: AudioNode = this.postComp;
+      for (const effect of next) {
+        node.connect(effect.input);
+        node = effect.output;
+      }
+      node.connect(this.pan);
+    }
+    removed.forEach((e) => e.dispose());
+    this.inserts = next;
+  }
+
   dispose(): void {
+    this.inserts.forEach((e) => e.dispose());
+    this.inserts = [];
     this.output.disconnect();
     this.sendA.disconnect();
     this.sendB.disconnect();

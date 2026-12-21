@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Fader } from '@/components/controls/Fader';
 import { LevelMeter } from '@/components/controls/LevelMeter';
 import { fmtSec, ParamKnob } from '@/components/instruments/ParamKnob';
 import { useDawStore } from '@/store/dawStore';
 import { dbToFader, faderToDb, formatDb, type Track } from '@/studio/model';
 import { StudioEngine } from '@/studio/StudioEngine';
+import { FxRack } from './FxRack';
 
 const DELAY_TIMES = [
   { beats: 0.25, label: '1/16' },
@@ -15,14 +16,15 @@ const DELAY_TIMES = [
   { beats: 2, label: '1/2' },
 ];
 
-function Strip({ name, color, children, meter, volumeDb, onVolume, footer, wide }: { name: string; color: string; children?: ReactNode; meter: Parameters<typeof LevelMeter>[0]['meter']; volumeDb: number; onVolume(db: number): void; footer?: ReactNode; wide?: boolean }) {
+function Strip({ name, color, children, meter, volumeDb, onVolume, footer, width = 104, headerExtra }: { name: string; color: string; children?: ReactNode; meter: Parameters<typeof LevelMeter>[0]['meter']; volumeDb: number; onVolume(db: number): void; footer?: ReactNode; width?: number; headerExtra?: ReactNode }) {
   return (
-    <div className={`flex shrink-0 flex-col items-center gap-2 rounded-xl bg-panel px-1.5 py-2 ring-1 ring-edge ${wide ? 'w-[118px]' : 'w-[104px]'}`}>
+    <div className="flex shrink-0 flex-col items-center gap-2 overflow-y-auto rounded-xl bg-panel px-1.5 py-2 ring-1 ring-edge transition-[width] duration-150" style={{ width }}>
       <div className="flex w-full items-center gap-1.5 px-1">
         <span className="h-3 w-1 rounded" style={{ background: color }} />
         <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-text" title={name}>
           {name}
         </span>
+        {headerExtra}
       </div>
       <div className="flex flex-1 flex-col items-center gap-1">{children}</div>
       <div className="flex items-end gap-1.5">
@@ -37,6 +39,7 @@ function Strip({ name, color, children, meter, volumeDb, onVolume, footer, wide 
 
 function TrackStrip({ track }: { track: Track }) {
   const s = useDawStore();
+  const [rackOpen, setRackOpen] = useState(false);
   const m = track.mixer;
   const strip = StudioEngine.getGraph()?.strip(track.id);
   const key = (k: string) => `mx:${track.id}:${k}`;
@@ -54,6 +57,16 @@ function TrackStrip({ track }: { track: Track }) {
     <Strip
       name={track.name}
       color={track.color}
+      width={rackOpen ? 236 : 104}
+      headerExtra={
+        <button
+          className={`rounded px-1 text-[8px] font-bold ${rackOpen ? 'bg-cyan text-bg' : track.mixer.inserts.length ? 'text-cyan ring-1 ring-cyan/50' : 'text-muted ring-1 ring-edge'}`}
+          onClick={() => setRackOpen((v) => !v)}
+          title={rackOpen ? 'Collapse the FX rack' : 'Expand the FX rack (insert effects)'}
+        >
+          FX{track.mixer.inserts.length ? ` ${track.mixer.inserts.length}` : ''}
+        </button>
+      }
       meter={strip?.meter}
       volumeDb={m.volumeDb}
       onVolume={(db) => s.patchMixer(track.id, { volumeDb: db }, key('vol'))}
@@ -85,6 +98,7 @@ function TrackStrip({ track }: { track: Track }) {
         <ParamKnob label="Reverb" value={m.sends[0]} min={0} max={1} format={(v) => `${Math.round(v * 100)}`} onChange={(v) => s.patchMixer(track.id, { sends: [v, m.sends[1]] }, key('sa'))} size={24} color="var(--color-lime)" />
         <ParamKnob label="Delay" value={m.sends[1]} min={0} max={1} format={(v) => `${Math.round(v * 100)}`} onChange={(v) => s.patchMixer(track.id, { sends: [m.sends[0], v] }, key('sb'))} size={24} color="var(--color-magenta)" />
       </div>
+      <FxRack track={track} expanded={rackOpen} />
     </Strip>
   );
 }
@@ -120,7 +134,7 @@ export function MixerView() {
         </select>
         <ParamKnob label="Feedback" value={r.delay.feedback} min={0} max={0.9} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => update((p) => ({ ...p, returns: { ...p.returns, delay: { ...p.returns.delay, feedback: v } } }), 'ret:df')} color="var(--color-magenta)" />
       </Strip>
-      <Strip wide name="Master" color="#e6e8f0" meter={graph?.masterMeter} volumeDb={project.master.volumeDb} onVolume={(db) => update((p) => ({ ...p, master: { volumeDb: db } }), 'master')}>
+      <Strip width={118} name="Master" color="#e6e8f0" meter={graph?.masterMeter} volumeDb={project.master.volumeDb} onVolume={(db) => update((p) => ({ ...p, master: { volumeDb: db } }), 'master')}>
         <span className="px-1 text-center text-[9px] leading-snug text-muted">Into the app master (limiter) together with the decks</span>
       </Strip>
     </div>
