@@ -1,5 +1,6 @@
 import deckWorkletUrl from './worklets/deck-player.worklet.ts?worker&url';
 import meterWorkletUrl from './worklets/peak-meter.worklet.ts?worker&url';
+import recorderWorkletUrl from './worklets/recorder.worklet.ts?worker&url';
 import { MidiControllerManager } from '../midi/MidiControllerManager';
 import { CueOutput } from './CueOutput';
 import { Deck } from './Deck';
@@ -14,6 +15,24 @@ import { StemPlayer } from './StemPlayer';
 import { DECK_INDICES, type CrossfaderAssign, type DeckIndex, type StemGroup } from './types';
 
 const SYNC_LOOP_MS = 25;
+
+/** Audio buffer / latency preference (applies when the audio context is created, i.e. on the next start). */
+export type LatencyChoice = 'interactive' | 'balanced' | 'playback' | '0.005' | '0.010' | '0.020';
+export const LATENCY_KEY = 'leffrel.latencyHint';
+
+export function storedLatencyChoice(): LatencyChoice {
+  try {
+    return (localStorage.getItem(LATENCY_KEY) as LatencyChoice | null) ?? 'interactive';
+  } catch {
+    return 'interactive';
+  }
+}
+
+function storedLatencyHint(): AudioContextLatencyCategory | number {
+  const choice = storedLatencyChoice();
+  const seconds = Number(choice);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : (choice as AudioContextLatencyCategory);
+}
 
 /** Where the Beat FX unit is inserted (FLX10 CH SELECT; FLX4 CH1 / CH2 / CH1&CH2 → master). */
 export type BeatFxChannel = DeckIndex | 'master' | 'sampler' | 'mic';
@@ -75,7 +94,7 @@ export class AudioEngine {
   private lastPositions: number[] = [0, 0, 0, 0];
 
   private constructor() {
-    this.ctx = new AudioContext({ latencyHint: 'interactive' });
+    this.ctx = new AudioContext({ latencyHint: storedLatencyHint() });
     this.clock = new MasterClock(this.ctx);
   }
 
@@ -91,7 +110,7 @@ export class AudioEngine {
 
   private async build(): Promise<void> {
     const ctx = this.ctx;
-    await Promise.all([ctx.audioWorklet.addModule(deckWorkletUrl), ctx.audioWorklet.addModule(meterWorkletUrl)]);
+    await Promise.all([ctx.audioWorklet.addModule(deckWorkletUrl), ctx.audioWorklet.addModule(meterWorkletUrl), ctx.audioWorklet.addModule(recorderWorkletUrl)]);
 
     this.beatFx = new BeatFx(ctx);
     this.beatFx.setBeatTimeProvider(() => this.clock.timeOfBeat(Math.ceil(this.clock.beat)));

@@ -2,23 +2,31 @@ import { useState } from 'react';
 import { ParamKnob, Segmented } from '@/components/instruments/ParamKnob';
 import { useDawStore } from '@/store/dawStore';
 import { addInsert, formatParam, moveInsert, removeInsert, setInsertParam, toggleInsertBypass } from '@/studio/fx/chain';
-import { delaySeconds, EFFECT_DEFINITIONS, EFFECT_TYPES } from '@/studio/fx/effects';
+import { delaySeconds } from '@/studio/fx/effects';
+import { tremoloRate } from '@/studio/fx/keysEffects';
+import { EFFECT_DEFINITIONS, EFFECT_TYPES } from '@/studio/fx/registry';
 import type { EffectState, EffectType } from '@/studio/fx/types';
 import type { Track } from '@/studio/model';
 
-const TYPE_COLOR: Record<EffectType, string> = {
+export const TYPE_COLOR: Record<EffectType, string> = {
   reverb: '#a6ff3b',
   delay: '#ff2bd6',
   filter: '#00e5ff',
   saturator: '#ffb020',
   chorus: '#c86bff',
+  tape: '#ff8a3d',
+  keysVerb: '#7cf5c4',
+  ensemble: '#9b8cff',
+  envFilter: '#3dd6ff',
+  tremolo: '#ff5c8a',
+  shaper: '#f5e663',
 };
 
-function EffectParams({ track, effect, bpm }: { track: Track; effect: EffectState; bpm: number }) {
-  const patchMixer = useDawStore((s) => s.patchMixer);
+type ChainChange = (chain: EffectState[], mergeKey?: string) => void;
+
+function EffectParams({ chain, effect, bpm, onChange, columns }: { chain: EffectState[]; effect: EffectState; bpm: number; onChange: ChainChange; columns: number }) {
   const definition = EFFECT_DEFINITIONS[effect.type];
-  const set = (key: string, value: number) =>
-    patchMixer(track.id, { inserts: setInsertParam(track.mixer.inserts, effect.id, key, value) }, `fx:${effect.id}:${key}`);
+  const set = (key: string, value: number) => onChange(setInsertParam(chain, effect.id, key, value), `fx:${effect.id}:${key}`);
   const visible = definition.params.filter((p) => !p.visibleWhen || effect.params[p.visibleWhen.key] === p.visibleWhen.equals);
   const enums = visible.filter((p) => p.unit === 'enum');
   const knobs = visible.filter((p) => p.unit !== 'enum');
@@ -43,7 +51,7 @@ function EffectParams({ track, effect, bpm }: { track: Track; effect: EffectStat
           </label>
         ),
       )}
-      <div className="grid grid-cols-4 justify-items-center gap-y-1">
+      <div className="grid justify-items-center gap-y-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {knobs.map((p) => (
           <ParamKnob
             key={p.key}
@@ -61,6 +69,7 @@ function EffectParams({ track, effect, bpm }: { track: Track; effect: EffectStat
           />
         ))}
       </div>
+      {effect.type === 'tremolo' && effect.params.sync === 1 && <span className="text-center font-mono text-[9px] text-muted">{tremoloRate(effect.params, bpm).toFixed(2)} Hz at {bpm.toFixed(1)} BPM</span>}
       {effect.type === 'delay' && <span className="text-center font-mono text-[9px] text-muted">{Math.round(delaySeconds(effect.params, bpm) * 1000)} ms at {bpm.toFixed(1)} BPM</span>}
     </div>
   );
@@ -74,16 +83,47 @@ function EffectParams({ track, effect, bpm }: { track: Track; effect: EffectStat
 export function FxRack({ track, expanded }: { track: Track; expanded: boolean }) {
   const patchMixer = useDawStore((s) => s.patchMixer);
   const bpm = useDawStore((s) => s.project.bpm);
+  return (
+    <FxChainEditor
+      chain={track.mixer.inserts}
+      bpm={bpm}
+      expanded={expanded}
+      onChange={(inserts, mergeKey) => patchMixer(track.id, { inserts }, mergeKey)}
+    />
+  );
+}
+
+/**
+ * Editor for any ordered effect chain (mixer inserts, the Piano FX strip):
+ * drag or ▲▼ to reorder, ⏻ bypass, ✕ remove, click a name for its
+ * parameters, "+ Add FX" appends.
+ */
+export function FxChainEditor({
+  chain,
+  onChange,
+  bpm,
+  expanded,
+  types = EFFECT_TYPES,
+  columns = 4,
+  title = 'Inserts',
+}: {
+  chain: EffectState[];
+  onChange: ChainChange;
+  bpm: number;
+  expanded: boolean;
+  types?: readonly EffectType[];
+  columns?: number;
+  title?: string;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
-  const chain = track.mixer.inserts;
-  const commit = (inserts: EffectState[]) => patchMixer(track.id, { inserts });
+  const commit = (inserts: EffectState[]) => onChange(inserts);
 
   return (
     <div className="flex w-full flex-col gap-1 border-t border-edge/60 pt-1">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[8px] font-bold uppercase tracking-widest text-muted">Inserts</span>
+        <span className="text-[8px] font-bold uppercase tracking-widest text-muted">{title}</span>
         <span className="font-mono text-[8px] text-muted">{chain.length}</span>
       </div>
       {chain.map((effect, index) => {
@@ -152,7 +192,7 @@ export function FxRack({ track, expanded }: { track: Track; expanded: boolean })
                 ✕
               </button>
             </div>
-            {isOpen && <EffectParams track={track} effect={effect} bpm={bpm} />}
+            {isOpen && <EffectParams chain={chain} effect={effect} bpm={bpm} onChange={onChange} columns={columns} />}
           </div>
         );
       })}
@@ -169,7 +209,7 @@ export function FxRack({ track, expanded }: { track: Track; expanded: boolean })
         title="Add an insert effect at the end of the chain"
       >
         <option value="">+ Add FX</option>
-        {EFFECT_TYPES.map((t) => (
+        {types.map((t) => (
           <option key={t} value={t}>
             {EFFECT_DEFINITIONS[t].label}
           </option>

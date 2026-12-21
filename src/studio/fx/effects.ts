@@ -1,6 +1,5 @@
-import { uid } from '../model';
 import { BaseEffect, setSmooth } from './BaseEffect';
-import type { AudioEffectNode, EffectDefinition, EffectState, EffectType } from './types';
+import type { CoreEffectType, EffectDefinition } from './types';
 
 // ---------------------------------------------------------------- definitions
 
@@ -22,7 +21,7 @@ export const DELAY_DIVISIONS: readonly { label: string; beats: number }[] = [
   { label: '1 bar', beats: 4 },
 ];
 
-export const EFFECT_DEFINITIONS: Record<EffectType, EffectDefinition> = {
+export const CORE_EFFECT_DEFINITIONS: Record<CoreEffectType, EffectDefinition> = {
   reverb: {
     type: 'reverb',
     label: 'Reverb',
@@ -97,14 +96,6 @@ export const EFFECT_DEFINITIONS: Record<EffectType, EffectDefinition> = {
   },
 };
 
-export const EFFECT_TYPES = Object.keys(EFFECT_DEFINITIONS) as EffectType[];
-
-export function defaultEffectState(type: EffectType): EffectState {
-  const params: Record<string, number> = {};
-  for (const p of EFFECT_DEFINITIONS[type].params) params[p.key] = p.default;
-  return { id: uid('fx'), type, bypass: false, params };
-}
-
 // ---------------------------------------------------------------- reverb
 
 /**
@@ -144,7 +135,7 @@ class ReverbEffect extends BaseEffect {
   private impulseKey = '';
 
   constructor(ctx: BaseAudioContext, id: string) {
-    super(ctx, id, EFFECT_DEFINITIONS.reverb);
+    super(ctx, id, CORE_EFFECT_DEFINITIONS.reverb);
     this.preDelay = this.node(ctx.createDelay(0.5));
     this.convolver = this.node(ctx.createConvolver());
     this.convolver.normalize = false;
@@ -223,7 +214,7 @@ class DelayEffect extends BaseEffect {
   private readonly wowDepthR: GainNode;
 
   constructor(ctx: BaseAudioContext, id: string) {
-    super(ctx, id, EFFECT_DEFINITIONS.delay);
+    super(ctx, id, CORE_EFFECT_DEFINITIONS.delay);
     const splitter = this.node(ctx.createChannelSplitter(2));
     const merger = this.node(ctx.createChannelMerger(2));
     this.delayL = this.node(ctx.createDelay(5));
@@ -328,7 +319,7 @@ class FilterEffect extends BaseEffect {
   private slope: number | null = null;
 
   constructor(ctx: BaseAudioContext, id: string) {
-    super(ctx, id, EFFECT_DEFINITIONS.filter);
+    super(ctx, id, CORE_EFFECT_DEFINITIONS.filter);
     this.stage1 = this.node(ctx.createBiquadFilter());
     this.stage2 = this.node(ctx.createBiquadFilter());
     this.wetIn.connect(this.stage1);
@@ -377,7 +368,7 @@ class SaturatorEffect extends BaseEffect {
   private readonly trim: GainNode;
 
   constructor(ctx: BaseAudioContext, id: string) {
-    super(ctx, id, EFFECT_DEFINITIONS.saturator);
+    super(ctx, id, CORE_EFFECT_DEFINITIONS.saturator);
     this.pre = this.node(ctx.createGain());
     this.shaper = this.node(ctx.createWaveShaper());
     this.shaper.oversample = '4x';
@@ -415,7 +406,7 @@ class ChorusEffect extends BaseEffect {
   private readonly fbR: GainNode;
 
   constructor(ctx: BaseAudioContext, id: string) {
-    super(ctx, id, EFFECT_DEFINITIONS.chorus);
+    super(ctx, id, CORE_EFFECT_DEFINITIONS.chorus);
     const splitter = this.node(ctx.createChannelSplitter(2));
     const merger = this.node(ctx.createChannelMerger(2));
     const delayL = this.node(ctx.createDelay(0.1));
@@ -454,7 +445,7 @@ class ChorusEffect extends BaseEffect {
 
 // ---------------------------------------------------------------- factory
 
-const CONSTRUCTORS: Record<EffectType, new (ctx: BaseAudioContext, id: string) => BaseEffect> = {
+export const CORE_EFFECTS: Record<CoreEffectType, new (ctx: BaseAudioContext, id: string) => BaseEffect> = {
   reverb: ReverbEffect,
   delay: DelayEffect,
   filter: FilterEffect,
@@ -463,21 +454,3 @@ const CONSTRUCTORS: Record<EffectType, new (ctx: BaseAudioContext, id: string) =
 };
 
 /** Builds an effect from its stored state. */
-export function createEffect(ctx: BaseAudioContext, state: EffectState, bpm: number): AudioEffectNode {
-  const effect = new CONSTRUCTORS[state.type](ctx, state.id);
-  effect.setTempo(bpm);
-  effect.deserialize(state);
-  return effect;
-}
-
-/** Fills in parameters added after a project was saved and drops unknown ones. */
-export function normalizeEffectState(state: EffectState): EffectState | null {
-  const definition = EFFECT_DEFINITIONS[state.type];
-  if (!definition) return null;
-  const params: Record<string, number> = {};
-  for (const p of definition.params) {
-    const v = state.params?.[p.key];
-    params[p.key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(p.max, Math.max(p.min, v)) : p.default;
-  }
-  return { id: state.id || uid('fx'), type: state.type, bypass: Boolean(state.bypass), params };
-}

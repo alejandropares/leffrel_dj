@@ -4,6 +4,8 @@ import { useDawStore } from '@/store/dawStore';
 import { ensureDefaultKit } from './drums/kit';
 import { ProjectGraph } from './graph';
 import { beatsToSeconds, collectEvents, uid, type Beat, type Note, type Project } from './model';
+import type { KeyboardEvent_ } from '@/midi/keyboardInput';
+import { PianoEngine } from './keys/PianoEngine';
 import { noteInput } from './NoteInput';
 
 const LOOKAHEAD_S = 0.12;
@@ -60,7 +62,9 @@ class StudioEngineImpl implements TransportSource {
   private loop: { start: Beat; end: Beat } | null = null;
 
   private recorded: Note[] = [];
-  private held = new Map<number, Beat>();
+  /** Notes being recorded: start, velocity, and whether the key is up but held by the sustain pedal. */
+  private held = new Map<number, { start: Beat; velocity: number; released: boolean }>();
+  private pedal = false;
   private recordTrackId: string | null = null;
   private unsubscribeNotes: (() => void) | null = null;
   /** Adding a recorded clip must not re-anchor playback. */
@@ -255,7 +259,12 @@ class StudioEngineImpl implements TransportSource {
   /** Plays notes from the keyboard / MIDI on the armed track (else the selected instrument track). */
   enableMonitoring(computerKeyboard: boolean): () => void {
     this.unsubscribeNotes?.();
-    const off = noteInput.subscribe((pitch, velocity, on) => this.liveNote(pitch, velocity, on), { computerKeyboard });
+    const offNotes = noteInput.subscribe((pitch, velocity, on) => this.liveNote(pitch, velocity, on), { computerKeyboard });
+    const offControls = noteInput.onControl((event) => this.liveControl(event));
+    const off = () => {
+      offNotes();
+      offControls();
+    };
     this.unsubscribeNotes = off;
     return () => {
       off();
@@ -282,13 +291,48 @@ class StudioEngineImpl implements TransportSource {
     else instrument.noteOff(pitch);
     if (this.recording && this.playing && trackId === this.recordTrackId) {
       const beat = this.position();
-      if (on) this.held.set(pitch, beat);
-      else {
-        const start = this.held.get(pitch);
-        this.held.delete(pitch);
-        if (start !== undefined) this.recorded.push({ id: uid('note'), pitch, start, length: Math.max(0.0625, beat - start), velocity: velocity || 100 });
+      if (on) {
+        this.closeNote(pitch, beat);
+        this.held.set(pitch, { start: beat, velocity: velocity || 100, released: false });
+      } else if (this.pedal) {
+        const note = this.held.get(pitch);
+        if (note) note.released = true;
+      } else this.closeNote(pitch, beat);
+    }
+  }
+
+  private closeNote(pitch: number, beat: Beat): void {
+    const note = this.held.get(pitch);
+    if (!note) return;
+    this.held.delete(pitch);
+    this.recorded.push({ id: uid('note'), pitch, start: note.start, length: Math.max(0.0625, beat - note.start), velocity: note.velocity });
+  }
+
+  /**
+   * Pedal, bend, wheels and panic for the monitored track's instrument. On a
+   * Keys track the PianoEngine plays them; while recording, the pedal is
+   * baked into note lengths (clips store notes only).
+   */
+  liveControl(event: Exclude<KeyboardEvent_, { type: 'note' }>): void {
+    const trackId = this.monitorTrackId();
+    const instrument = trackId && this.graph ? this.graph.instrument(trackId) : null;
+    if (event.type === 'allNotesOff') {
+      instrument?.allNotesOff();
+      if (instrument instanceof PianoEngine) instrument.panic();
+      return;
+    }
+    if (event.type === 'sustain') {
+      this.pedal = event.down;
+      if (!event.down && this.recording && this.playing) {
+        const beat = this.position();
+        for (const [pitch, note] of [...this.held]) if (note.released) this.closeNote(pitch, beat);
       }
     }
+    if (!(instrument instanceof PianoEngine)) return;
+    if (event.type === 'sustain') instrument.sustain(event.down);
+    else if (event.type === 'bend') instrument.setBend(event.value);
+    else if (event.type === 'mod') instrument.setMod(event.value);
+    else if (event.type === 'expression') instrument.setExpression(event.value);
   }
 
   /** Starts recording MIDI on the armed instrument track (arms the selected one if none is). */
@@ -311,7 +355,7 @@ class StudioEngineImpl implements TransportSource {
   private finishRecording(keepRecording = false): void {
     const trackId = this.recordTrackId;
     const end = this.playing ? this.position() : this.cursor;
-    for (const [pitch, start] of this.held) this.recorded.push({ id: uid('note'), pitch, start, length: Math.max(0.0625, end - start), velocity: 100 });
+    for (const [pitch, note] of this.held) this.recorded.push({ id: uid('note'), pitch, start: note.start, length: Math.max(0.0625, end - note.start), velocity: note.velocity });
     this.held.clear();
     if (!keepRecording) this.recording = false;
     const notes = this.recorded;

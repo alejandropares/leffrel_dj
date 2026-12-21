@@ -58,6 +58,7 @@ src/                       React renderer
     AudioEngine.ts         Singleton: AudioContext, worklets, 4 decks + mixer, master bus/limiter/meters,
                            Beat FX, headphone cue, sampler, master clock, Web MIDI manager, sync loop
     worklets/
+      recorder.worklet.ts     Sample-accurate stereo PCM recorder (keys audio capture)
       deck-player.worklet.ts  Stem playback: per-stem gain/phase, rate, scratch, bend, loops, key lock,
                               key shift, reverse, slip (shadow playhead), 2 outputs (FX-part bus / rest)
       wsola.ts                WSOLA time-stretcher: key lock and key shift (tempo and pitch independent)
@@ -81,7 +82,8 @@ src/                       React renderer
     graph.ts               ProjectGraph: channel strips, instruments, returns, master; schedules events
     mixer.ts               ChannelStrip (3-band EQ, compressor, insert FX chain, pan, fader, sends), returns
     fx/                    Insert effects (AudioEffectNode): Reverb, Tape/Sync Delay, Multimode Filter,
-                           Saturation, Chorus; pure chain helpers (add / remove / move / bypass / params)
+                           Saturation, Chorus (effects.ts) and the keys effects (keysEffects.ts); registry.ts,
+                           EffectChain.ts (live chain diffing), pure chain helpers
     clockLink.ts           Keeps the DAW tempo and the master clock in step (both directions, loop-guarded)
     StudioEngine.ts        Realtime transport: lookahead scheduler, loop, metronome, monitoring, MIDI record
     render.ts              Offline mixdown / bounce with the same graph
@@ -89,7 +91,19 @@ src/                       React renderer
     drums/                 DrumSampler, synthesized default kit + sample bank, step patterns, transient slicer
     NoteInput.ts           USB MIDI keyboards + computer keyboard as a piano
     Rack.ts                The Instruments workspace's live synth / drums and step sequencer
+    keys/                  Piano & Keys studio engine:
+      models.ts              Procedural zone renderers (acoustic strings, tine, reed, FM, pluck, glass),
+                             mechanism noises, sympathetic-resonance IR (pure, seeded, tested in Node)
+      zoneCache.ts           Zone cache (LRU, 240 MB) + background rendering in keys.worker.ts
+      sampleSets.ts          WAV multisample sets: note / dynamic parsing from file names, zone picking
+      PianoEngine.ts         Layered instrument (A/B, sustain pedal, bend, mod, expression, noises, resonance)
+      patch.ts, presets.ts   Patch model, 15 factory presets, 5 Piano FX chain presets
+      KeysRack.ts            Live input → engine → Piano FX → recorder tap → master; stable / direct timing
+      capture.ts             Sustain baking, quantize, overdub merge (pure)
+      KeysSession.ts         MIDI / audio capture into the DAW, bounce to WAV, quick sends
   midi/
+    keyboardInput.ts       Web MIDI keyboards: device / channel routing, velocity curves, CC 64 / 1 / 11,
+                           pitch bend, panic, jitter buffer (DDJ controllers excluded)
     MidiControllerManager.ts  Web MIDI: auto-detect, 7/14-bit + relative decoding, deduplicated output, MIDI learn
     ControllerFeedback.ts     State → LEDs, RGB pads, level meters, FLX10 jog displays (pure functions, 30 Hz)
     profiles/ddjFlx4.ts       DDJ-FLX4: every MIDI-IN of the vendor list (377 bindings)
@@ -199,6 +213,74 @@ Every stem is resampled to 44.1 kHz, padded or trimmed to the mix length, and wr
   - Drop a file on a pad to load it. *Slice file to pads…* and *Slice Decomposer stem…* find the hits in a loop or stem and spread them over the pads.
 - **Step sequencer.** 16 or 32 steps per pad. Shift-click places an accent, and you can drag to paint. Swing is adjustable, and the tempo is shared with the DAW. *Send to DAW* makes a drum track with 4 bars of the pattern. *Bounce to DJ sampler* renders the loop onto a DJ sampler slot. *To library* and *WAV* are also available.
 - **Playing it.** The on-screen piano, USB MIDI keyboards (the DDJ controllers are ignored here) or the computer keyboard: A–; are the white keys and W E T Y U O P the black keys, Z / X change octave and C / V change velocity.
+
+## Piano & Keys studio (Instruments → Piano & Keys)
+
+**Input.** USB MIDI keyboards, and Bluetooth MIDI once the OS has paired them (macOS: Audio MIDI Setup → Bluetooth; Windows: pair it in Settings, then it appears as a MIDI port).
+- **Routing.** Device (All devices or one keyboard) and channel (omni or 1–16).
+- **Velocity curves.** Soft, Linear, Hard and Fixed, with a curve preview.
+- **Feedback and panic.** A MIDI activity LED, a live pedal / mod / expression / bend readout, and **PANIC** (all notes off, pedal up, controllers reset).
+- **Controllers.** Sustain pedal (CC 64), mod wheel (CC 1), expression (CC 11), pitch bend and All Notes Off (CC 123 / 120).
+- **Timing.** *Direct* plays each note the moment it arrives (lowest latency). *Stable* schedules notes at their MIDI timestamps plus one constant, self-adjusting latency, so there is no jitter.
+- **Audio buffer.** Lowest, 5, 10 or 20 ms, Balanced or Safe; applied on restart. The measured output latency is shown.
+- **Monitoring.** *This tab*, *Always* (play the keys from any workspace, e.g. over the decks) or *Off*.
+- **On screen.** A 5-octave keyboard, the computer keys and a hold-to-sustain pedal button.
+- **Isolation.** The DDJ controllers are never treated as keyboards.
+
+**Sound.** 15 presets in three groups:
+- *Acoustic:* Concert Grand, Felt Upright, Bright Studio, Honky-Tonk, Prepared.
+- *Electric:* Suitcase Rhodes, Stage EP, Tremolo Wurly, FM DX Bell Keys, Clavi Pluck.
+- *Modern:* Tape Lo-Fi, Ambient Shimmer, Glass Keys, Sub-Layered Club, Synth-Pad Layered.
+
+How the engine works:
+- **Playable at once.** Every preset plays immediately: the procedural models render multisample zones (every 3 semitones, soft and hard layers) in a background worker, middle register first.
+- **Acoustic model.** Inharmonic partials, 1–3 detuned strings with two-stage decay, the hammer spectrum and strike position, attack noise and body.
+- **Your own samples.** *Load multisamples…* takes WAVs named with their note (`Grand C4 mf.wav`, `Rhodes_A#2_v8.wav`, `060.wav`). If a set's files are missing, the procedural model plays instead.
+- **Articulations.** Hammer thump, key-off noise, sympathetic resonance (the output convolved with every string), damper resonance and a pedal noise while CC 64 is down, stereo width (keyboard image), tone and dynamic range. Top-octave notes have no dampers, as on a real piano.
+- **Layers.** Layer B is a second model or a PolySynth patch (pad, sub), with an A/B blend. Each layer has transpose, tune, level, release, attack and velocity sensitivity. The mod wheel goes to vibrato, tone or blend.
+- **Loudness.** Preset levels are matched to within about 7 dB.
+
+**Piano FX.** A reorderable chain (drag or ▲▼, ⏻ bypass, parameters per slot) using the same `AudioEffectNode` contract as the mixer inserts. These effects are available on every mixer strip too.
+- **Tape Saturation** — drive, warmth, wow drift rate and depth, flutter, hiss, wet/dry.
+- **Spring / Plate / Hall** — decay, pre-delay, an octave-up *shimmer* feedback path, damping, wet/dry.
+- **Chorus / Phaser / Ensemble** — rate, depth, 2–12 stages, feedback, stereo spread.
+- **Tape Delay** — divisions locked to the master clock, feedback, high-cut, ping-pong.
+- **Auto-Wah / Env Filter** — LP / wah / HP, up or down, sensitivity, range, resonance, response.
+- **Tremolo / Auto-pan** — free or synced to the clock, sine / triangle / square, tremolo ↔ auto-pan.
+- **Transient / Tilt / Comp** — attack and sustain shaping, ±6 dB tilt at 800 Hz, compressor and make-up.
+
+One-click chains: *Late-Night Felt*, *Neo-Soul Rhodes*, *Warehouse Chord Stab*, *Cinematic Shimmer* and *Dubby Tape Echo*. *Save chain as preset…* saves your own chains (✕ deletes them); they are kept on this machine and in the project. *Lock FX* keeps the chain when you switch sounds.
+
+**Capture and bounce.**
+- **Rec MIDI.** Starts the DAW if needed and records onto a Keys track (created with the current patch and FX). The sustain pedal is baked into note lengths. *Quantize* moves note starts to the grid and keeps the lengths. *Overdub* merges into the clip under the take and extends it to whole bars.
+- **Rec audio.** Records the post-FX keys output, sample-accurate, as a DAW audio clip at the beat it started.
+- **Bounce to WAV.** Renders the last take, or the selected DAW clips on Keys tracks, offline through the patch and FX. It is exactly the loop length, or with a 4 s tail. The WAV goes straight into the open project's `audio/` folder (content-addressed) and the library.
+- **Quick sends.** → DAW track, → DJ sampler slot, → deck, Download.
+- **DAW Keys tracks.** They play the same engine, and also respond to the pedal, bend and wheels when armed or selected. *Edit in Keys studio* / *Take sound from Keys studio* move a patch between the two. **+ Keys** in the track list adds one.
+
+**Saved in project.json** (under `keys`): patch, Piano FX chain, preset ids, Lock FX, user FX presets, monitoring, capture and bounce settings, and the capture track. Multisample sets in use are stored under `sampleSets`, and their WAVs go in `audio/` like all other audio. Keys tracks store their patch in the track's instrument, and their FX as the strip's inserts. Older projects open with the default Keys state.
+
+### Keys test guide
+
+1. **Plug in a keyboard.**
+   - Connect a USB (or paired Bluetooth) MIDI keyboard and open **Instruments → Piano & Keys**.
+   - It appears under *Device*, and the green LED flashes as you play. Choose it, or keep *All devices*.
+   - Pick *Soft* if you play lightly. Try *Stable* timing if you hear flamming in fast runs.
+2. **Hold sustain.**
+   - Play a chord, press the pedal and lift your hands: the chord keeps ringing, the *PEDAL* readout shows *SUSTAIN*, and you hear the damper-resonance swell.
+   - Lift the pedal and the notes damp. A pedal that sends the opposite polarity reads as inverted; use the on-screen *SUSTAIN* button to compare.
+   - *PANIC* silences everything.
+3. **Switch presets.**
+   - Click through the 15 sounds; *Rendering zones n/60* shows the background render, and every note plays at once regardless.
+   - Click *Neo-Soul Rhodes* or another FX chain. Turn on *Lock FX* and change sound: the chain stays.
+   - Save a chain with *Save chain as preset…*, and delete it with ✕.
+4. **Bounce a WAV loop.**
+   - Save the project (Ctrl/⌘+S). Press *Rec MIDI*, play a bar or two (with pedal), and press *Stop*. A Keys track with a *Keys take* clip appears in Arrange.
+   - Back in the studio, choose *Last take*, leave *Tail* off, and press *Bounce to WAV*. A file appears in the project's `audio/` folder, exactly the loop length.
+   - Press *→ Sampler* (pick a slot) and trigger it from the DJ Decks screen, or *→ Deck* to load it on a deck.
+   - Reopen the project: patch, FX chain and user presets come back.
+
+Automated: `tests/keys.test.ts` covers model rendering (finite, tuned, normalized, brighter when hard, honky-tonk beating), resonance IR, velocity gain, presets, keys FX definitions and impulses, MIDI parsing, curves, the jitter buffer, multisample naming and picking, sustain baking, quantize and overdub.
 
 ## Projects, master clock and FX rack
 

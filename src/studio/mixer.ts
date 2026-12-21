@@ -1,6 +1,6 @@
 import { createReverbImpulse } from '@/engine/dsp';
 import { MeterTap } from '@/engine/MeterTap';
-import { createEffect } from './fx/effects';
+import { EffectChain } from './fx/EffectChain';
 import type { AudioEffectNode, EffectState } from './fx/types';
 import { dbToGain, type MixerSettings, type Project } from './model';
 
@@ -32,7 +32,7 @@ export class ChannelStrip {
   private readonly fader: GainNode;
   /** Sum of the compressor's dry / wet paths: where the insert chain starts. */
   private readonly postComp: GainNode;
-  private inserts: AudioEffectNode[] = [];
+  private readonly inserts: EffectChain;
 
   constructor(private readonly ctx: BaseAudioContext, destination: AudioNode, sendATarget: AudioNode, sendBTarget: AudioNode) {
     this.input = ctx.createGain();
@@ -63,7 +63,7 @@ export class ChannelStrip {
     this.postComp = ctx.createGain();
     this.high.connect(this.compDry).connect(this.postComp);
     this.high.connect(this.comp).connect(this.compWet).connect(this.postComp);
-    this.postComp.connect(this.pan);
+    this.inserts = new EffectChain(ctx, this.postComp, this.pan);
     this.pan.connect(this.fader).connect(this.output).connect(destination);
     this.fader.connect(this.sendA).connect(sendATarget);
     this.fader.connect(this.sendB).connect(sendBTarget);
@@ -91,44 +91,16 @@ export class ChannelStrip {
 
   /** Live effect instances, in chain order (for meters / tests). */
   get insertNodes(): readonly AudioEffectNode[] {
-    return this.inserts;
+    return this.inserts.nodes;
   }
 
-  /**
-   * Brings the insert chain in line with `states`: existing effects (same id
-   * and type) are updated in place, new ones are created, removed ones are
-   * disposed, and the chain is only re-wired when the order changes.
-   */
+  /** Brings the insert chain in line with `states` (see EffectChain). */
   setInserts(states: EffectState[], bpm: number): void {
-    const previous = this.inserts;
-    const next = states.map((state) => {
-      const existing = previous.find((e) => e.id === state.id && e.type === state.type);
-      if (existing) {
-        existing.setTempo(bpm);
-        existing.deserialize(state);
-        return existing;
-      }
-      return createEffect(this.ctx, state, bpm);
-    });
-    const removed = previous.filter((e) => !next.includes(e));
-    const orderChanged = removed.length > 0 || next.length !== previous.length || next.some((e, i) => e !== previous[i]);
-    if (orderChanged) {
-      this.postComp.disconnect();
-      for (const effect of previous) effect.disconnect();
-      let node: AudioNode = this.postComp;
-      for (const effect of next) {
-        node.connect(effect.input);
-        node = effect.output;
-      }
-      node.connect(this.pan);
-    }
-    removed.forEach((e) => e.dispose());
-    this.inserts = next;
+    this.inserts.set(states, bpm);
   }
 
   dispose(): void {
-    this.inserts.forEach((e) => e.dispose());
-    this.inserts = [];
+    this.inserts.dispose();
     this.output.disconnect();
     this.sendA.disconnect();
     this.sendB.disconnect();

@@ -8,7 +8,16 @@
  *   Z / X  octave down / up,  C / V  velocity down / up
  */
 
-export type NoteListener = (pitch: number, velocity: number, on: boolean) => void;
+import { keyboardInput, type KeyboardEvent_ } from '@/midi/keyboardInput';
+
+/** Where a note came from; hardware notes carry their MIDI timestamp (performance.now() clock). */
+export interface NoteInfo {
+  source: 'midi' | 'ui';
+  timestamp?: number;
+}
+export type NoteListener = (pitch: number, velocity: number, on: boolean, info: NoteInfo) => void;
+/** Pedal, wheels, bend and All Notes Off (hardware and on-screen). */
+export type ControlListener = (event: Exclude<KeyboardEvent_, { type: 'note' }>, timestamp: number) => void;
 
 const KEY_OFFSETS: Record<string, number> = {
   KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11,
@@ -37,9 +46,10 @@ const isTyping = (target: EventTarget | null) => {
 
 class NoteInputHub {
   private readonly listeners = new Set<NoteListener>();
+  private readonly controlListeners = new Set<ControlListener>();
+  private midiAttached = false;
   private readonly stateListeners = new Set<() => void>();
   private readonly downKeys = new Map<string, number>();
-  private midiAccess: MIDIAccess | null = null;
   private keyboardUsers = 0;
   octave = 4;
   velocity = 100;
@@ -61,9 +71,16 @@ class NoteInputHub {
     return () => this.stateListeners.delete(listener);
   }
 
+  /** Pedal / wheel / bend / panic events. */
+  onControl(listener: ControlListener): () => void {
+    this.controlListeners.add(listener);
+    void this.attachMidi();
+    return () => this.controlListeners.delete(listener);
+  }
+
   /** On-screen keyboard and pads use this too, so every source reaches the same listeners. */
-  emit(pitch: number, velocity: number, on: boolean): void {
-    this.listeners.forEach((l) => l(pitch, velocity, on));
+  emit(pitch: number, velocity: number, on: boolean, info: NoteInfo = { source: 'ui' }): void {
+    this.listeners.forEach((l) => l(pitch, velocity, on, info));
   }
 
   setOctave(octave: number): void {
@@ -120,36 +137,21 @@ class NoteInputHub {
     window.removeEventListener('blur', this.onBlur);
   }
 
+  /** Hardware notes and controllers come from the shared keyboard input (device / channel / curve routing). */
   private async attachMidi(): Promise<void> {
-    if (this.midiAccess || typeof navigator === 'undefined' || !navigator.requestMIDIAccess) return;
-    try {
-      this.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-    } catch {
-      return;
-    }
-    const bind = () => {
-      const names: string[] = [];
-      this.midiAccess!.inputs.forEach((input) => {
-        if (/DDJ-FLX/i.test(input.name ?? '')) {
-          input.removeEventListener('midimessage', this.onMidi);
-          return;
-        }
-        input.addEventListener('midimessage', this.onMidi);
-        names.push(input.name ?? input.id);
-      });
-      this.midiInputs = names;
+    if (this.midiAttached) return;
+    this.midiAttached = true;
+    keyboardInput.subscribe((event, timestamp) => {
+      if (event.type === 'note') this.emit(event.pitch, event.velocity, event.on, { source: 'midi', timestamp });
+      else this.controlListeners.forEach((l) => l(event, timestamp));
+    });
+    const sync = () => {
+      this.midiInputs = keyboardInput.ports.filter((p) => p.state === 'connected').map((p) => p.name);
       this.stateListeners.forEach((l) => l());
     };
-    bind();
-    this.midiAccess.onstatechange = bind;
+    keyboardInput.onState(sync);
+    sync();
   }
-
-  private readonly onMidi = (event: Event) => {
-    const data = (event as MIDIMessageEvent).data;
-    if (!data) return;
-    const note = parseNoteMessage(data);
-    if (note) this.emit(note.pitch, note.velocity, note.on);
-  };
 }
 
 export const noteInput = new NoteInputHub();

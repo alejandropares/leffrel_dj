@@ -7,7 +7,8 @@ import { useDawStore } from '@/store/dawStore';
 import { useDjStore, type DjState } from '@/store/djStore';
 import { useInstrumentsStore } from '@/store/instrumentsStore';
 import { useLibraryStore } from '@/store/libraryStore';
-import { encodeAsset } from './assets';
+import { useKeysStore } from '@/store/keysStore';
+import { AssetCollector, encodeAsset } from './assets';
 import { applyProject, collectProject, parseProject } from './serialize';
 import { defaultStorage, type ProjectLocation, type ProjectStorage } from './storage';
 
@@ -121,6 +122,24 @@ export function saveProject(): Promise<boolean> {
   return serialized(() => writeTo(location));
 }
 
+/**
+ * Writes one buffer into the open project's audio/ folder now, with the same
+ * content-addressed name a save would give it (so the next save skips it).
+ * Returns the file name, or null when the project has no folder yet (the
+ * audio is then written on the first save, as long as something uses it).
+ */
+export async function storeAudioAsset(buffer: AudioBuffer, name: string): Promise<string | null> {
+  const { location } = useProjectStore.getState();
+  if (!storage || !location) return null;
+  const collector = new AssetCollector();
+  collector.add(buffer, name);
+  const { assets } = await collector.prepare();
+  const asset = assets[0]!;
+  const present = await storage.listAssets(location);
+  if (!present.includes(asset.entry.file)) await storage.writeAsset(location, asset.entry.file, asset.data ?? encodeAsset(buffer));
+  return asset.entry.file;
+}
+
 // ---------------------------------------------------------------- open
 
 export async function openProject(path?: string): Promise<boolean> {
@@ -191,6 +210,11 @@ export function initProjects(customStorage?: ProjectStorage | null): () => void 
   );
   offs.push(useInstrumentsStore.subscribe((s, p) => (s.synth !== p.synth || s.kit !== p.kit || s.pattern !== p.pattern) && markDirty()));
   offs.push(useLibraryStore.subscribe((s, p) => s.items !== p.items && markDirty()));
+  offs.push(
+    useKeysStore.subscribe(
+      (s, p) => (s.patch !== p.patch || s.chain !== p.chain || s.lockFx !== p.lockFx || s.monitor !== p.monitor || s.capture !== p.capture || s.bounce !== p.bounce || s.userFxPresets !== p.userFxPresets) && markDirty(),
+    ),
+  );
   const e = AudioEngine.get();
   let slots = [...e.sampler.getSlots()];
   offs.push(

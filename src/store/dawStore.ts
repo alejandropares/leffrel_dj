@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import type { EffectState } from '@/studio/fx/types';
+import { clonePatch, type KeysPatch } from '@/studio/keys/patch';
+import { freshChain, KEYS_PRESETS } from '@/studio/keys/presets';
 import { analyzer } from '@/engine/analysis/analyzer';
 import type { WaveformData } from '@/engine/analysis/trackAnalysis';
 import { defaultKit, type DrumKitConfig } from '@/studio/drums/kit';
@@ -55,7 +58,7 @@ interface DawState {
   redo(): void;
   set(patch: Partial<Pick<DawState, 'selectedTrackId' | 'selectedClipIds' | 'editing' | 'instrumentTrackId' | 'view' | 'grid' | 'pxPerBeat'>>): void;
 
-  addTrack(kind: 'audio' | 'synth' | 'drums', options?: { name?: string; params?: SynthParams; kit?: DrumKitConfig }): string;
+  addTrack(kind: 'audio' | 'synth' | 'drums' | 'keys', options?: { name?: string; params?: SynthParams; kit?: DrumKitConfig; patch?: KeysPatch; inserts?: EffectState[] }): string;
   removeTrack(id: string): void;
   patchTrack(id: string, patch: Partial<Pick<Track, 'name' | 'color' | 'armed'>>): void;
   patchMixer(id: string, patch: Partial<MixerSettings>, mergeKey?: string): void;
@@ -165,7 +168,10 @@ export const useDawStore = create<DawState>((set, get) => {
           ? newTrack('audio', options.name ?? `Audio ${count}`)
           : kind === 'synth'
             ? newTrack('instrument', options.name ?? `Synth ${count}`, { type: 'synth', params: cloneParams(options.params ?? INIT_PATCH) })
-            : newTrack('instrument', options.name ?? `Drums ${count}`, { type: 'drums', kit: options.kit ?? defaultKit() });
+            : kind === 'keys'
+              ? newTrack('instrument', options.name ?? `Keys ${count}`, { type: 'keys', patch: clonePatch(options.patch ?? KEYS_PRESETS[0]!.patch) })
+              : newTrack('instrument', options.name ?? `Drums ${count}`, { type: 'drums', kit: options.kit ?? defaultKit() });
+      if (options.inserts) track.mixer = { ...track.mixer, inserts: freshChain(options.inserts) };
       get().update((p) => ({ ...p, tracks: [...p.tracks, track] }));
       set({ selectedTrackId: track.id });
       return track.id;

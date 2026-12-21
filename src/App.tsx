@@ -14,6 +14,8 @@ import { linkClock } from '@/studio/clockLink';
 import { ProjectBusyOverlay } from '@/components/layout/ProjectMenu';
 import { initProjects } from '@/project/projectStore';
 import { MemoryStorage } from '@/project/storage';
+import { useKeysStore } from '@/store/keysStore';
+import { KeysRack } from '@/studio/keys/KeysRack';
 
 function Toasts() {
   const toasts = useAppStore((s) => s.toasts);
@@ -52,11 +54,16 @@ export function App() {
         // `?storage=memory` (dev/tests): an in-memory project store, so automation needs no native dialogs.
         const memory = import.meta.env.DEV && new URLSearchParams(location.search).get('storage') === 'memory' ? new MemoryStorage() : undefined;
         const stopProjects = initProjects(memory);
+        // "Always" monitoring plays the keys from any workspace, so the keys rack starts with the app.
+        const startKeys = () => useKeysStore.getState().monitor === 'always' && void KeysRack.init();
+        startKeys();
+        const offKeys = useKeysStore.subscribe(startKeys);
         if (import.meta.env.DEV) void import('@/project/devHook').then((m) => m.installDevHook(memory));
         unwire = () => {
           unwireRouter();
           unlinkClock();
           stopProjects();
+          offKeys();
         };
         setEngineReady(true);
         setSuspended(engine.ctx.state !== 'running');

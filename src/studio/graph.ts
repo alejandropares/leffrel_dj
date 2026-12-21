@@ -3,15 +3,18 @@ import { DrumSampler } from './drums/DrumSampler';
 import type { Instrument } from './instrument';
 import { ChannelStrip, DelayReturn, ReverbReturn } from './mixer';
 import { beatsToSeconds, dbToGain, isAudible, type AudioClip, type InstrumentConfig, type PlaybackEvent, type Project, type Track } from './model';
+import { PianoEngine } from './keys/PianoEngine';
 import { PolySynth } from './synth/PolySynth';
 
 export function createInstrument(ctx: BaseAudioContext, config: InstrumentConfig): Instrument {
+  if (config.type === 'keys') return new PianoEngine(ctx, config.patch);
   return config.type === 'synth' ? new PolySynth(ctx, config.params) : new DrumSampler(ctx, config.kit);
 }
 
 function updateInstrument(instrument: Instrument, config: InstrumentConfig): boolean {
   if (config.type === 'synth' && instrument instanceof PolySynth) instrument.setParams(config.params);
   else if (config.type === 'drums' && instrument instanceof DrumSampler) instrument.setKit(config.kit);
+  else if (config.type === 'keys' && instrument instanceof PianoEngine) instrument.setPatch(config.patch);
   else return false;
   return true;
 }

@@ -4,7 +4,7 @@ import { resizePattern, starterPattern, type DrumPattern } from '@/studio/drums/
 import { cloneParams, type SynthParams } from '@/studio/synth/params';
 import { SYNTH_PRESETS } from '@/studio/synth/presets';
 
-export type RackTab = 'synth' | 'drums';
+export type RackTab = 'synth' | 'drums' | 'keys';
 
 interface InstrumentsState {
   tab: RackTab;
@@ -26,7 +26,7 @@ interface InstrumentsState {
 
 /** The Instruments workspace's own rack (separate from the instruments on DAW tracks). */
 export const useInstrumentsStore = create<InstrumentsState>((set, get) => ({
-  tab: 'synth',
+  tab: 'keys',
   synth: cloneParams(SYNTH_PRESETS[1]!.params),
   kit: defaultKit(),
   pattern: starterPattern(),

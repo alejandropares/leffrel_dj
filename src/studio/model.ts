@@ -1,6 +1,7 @@
 import type { WaveformData } from '@/engine/analysis/trackAnalysis';
 import type { DrumKitConfig } from './drums/kit';
 import type { EffectState } from './fx/types';
+import type { KeysPatch } from './keys/patch';
 import type { SynthParams } from './synth/params';
 
 /**
@@ -66,7 +67,7 @@ export interface MixerSettings {
   inserts: EffectState[];
 }
 
-export type InstrumentConfig = { type: 'synth'; params: SynthParams } | { type: 'drums'; kit: DrumKitConfig };
+export type InstrumentConfig = { type: 'synth'; params: SynthParams } | { type: 'drums'; kit: DrumKitConfig } | { type: 'keys'; patch: KeysPatch };
 
 export interface Track {
   id: string;

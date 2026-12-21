@@ -1,4 +1,4 @@
-import { defaultEffectState, EFFECT_DEFINITIONS } from './effects';
+import { defaultEffectState, EFFECT_DEFINITIONS } from './registry';
 import type { EffectState, EffectType } from './types';
 
 /** Pure edits on an insert chain (the DAW keeps chains as data, so undo and saving come for free). */

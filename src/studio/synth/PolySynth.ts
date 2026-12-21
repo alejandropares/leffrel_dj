@@ -58,6 +58,8 @@ export class PolySynth implements Instrument {
   /** Mono mode: held pitches in order. */
   private readonly monoStack: number[] = [];
   private shaperDrive = -1;
+  /** Pitch bend in cents, fed to every oscillator's detune. */
+  private readonly bend: ConstantSourceNode;
 
   constructor(private readonly ctx: BaseAudioContext, params: SynthParams = INIT_PATCH) {
     this.params = cloneParams(params);
@@ -80,6 +82,9 @@ export class PolySynth implements Instrument {
     this.lfo.connect(this.lfoAmp).connect(this.tremolo.gain);
     this.lfo.connect(this.lfoPan).connect(this.panner.pan);
     this.lfo.start();
+    this.bend = ctx.createConstantSource();
+    this.bend.offset.value = 0;
+    this.bend.start();
 
     // Drive: parallel dry / shaped, so 0 is perfectly clean.
     this.drivePre = ctx.createGain();
@@ -225,8 +230,16 @@ export class PolySynth implements Instrument {
     }
   }
 
+  /** Pitch bend in cents for every sounding and future voice. */
+  setBend(cents: number, time = this.ctx.currentTime): void {
+    const t = Math.max(time, this.ctx.currentTime);
+    this.bend.offset.cancelScheduledValues(t);
+    this.bend.offset.setTargetAtTime(cents, t, 0.004);
+  }
+
   dispose(): void {
     const t = this.ctx.currentTime;
+    this.bend.stop();
     for (const id of [...this.voices.keys()]) this.killVoice(id, t);
     this.lfo.stop();
     this.chorusLfo.stop();
@@ -331,7 +344,10 @@ export class PolySynth implements Instrument {
     node.connect(voice.amp).connect(this.bus);
 
     this.envelopeOn(voice, t);
-    for (const osc of voice.oscillators) osc.start(t);
+    for (const osc of voice.oscillators) {
+      this.bend.connect(osc.detune);
+      osc.start(t);
+    }
     for (const src of voice.sources) src.start(t);
     return voice;
   }

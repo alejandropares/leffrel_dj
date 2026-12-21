@@ -7,7 +7,8 @@ import { MasterClock } from '@/engine/MasterClock';
 import type { Deck } from '@/engine/Deck';
 import { decodeWav, encodeWav } from '@/engine/wav';
 import { addInsert, formatParam, moveInsert, removeInsert, setInsertParam, toggleInsertBypass } from '@/studio/fx/chain';
-import { DELAY_DIVISIONS, EFFECT_DEFINITIONS, EFFECT_TYPES, defaultEffectState, delaySeconds, generateImpulse, normalizeEffectState, saturationCurve } from '@/studio/fx/effects';
+import { DELAY_DIVISIONS, delaySeconds, generateImpulse, saturationCurve } from '@/studio/fx/effects';
+import { EFFECT_DEFINITIONS, EFFECT_TYPES, defaultEffectState, normalizeEffectState } from '@/studio/fx/registry';
 import { defaultMixer } from '@/studio/model';
 import { MemoryStorage } from '@/project/storage';
 

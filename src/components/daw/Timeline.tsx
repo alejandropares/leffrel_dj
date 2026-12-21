@@ -4,6 +4,7 @@ import { capturePointer } from '@/lib/pointer';
 import { fitCanvas, useAnimationFrame } from '@/lib/useAnimationFrame';
 import { importDropped } from '@/services/audioImport';
 import { findClip, useDawStore } from '@/store/dawStore';
+import { useKeysStore } from '@/store/keysStore';
 import {
   beatsToSeconds,
   clipEnd,
@@ -71,7 +72,7 @@ function drawWave(ctx: CanvasRenderingContext2D, wf: WaveformData, x0: number, x
 function TrackHeader({ track, index, selected }: { track: Track; index: number; selected: boolean }) {
   const s = useDawStore();
   const [editing, setEditing] = useState(false);
-  const instrumentLabel = track.kind === 'audio' ? 'Audio' : track.instrument?.type === 'synth' ? 'Synth' : 'Drums';
+  const instrumentLabel = track.kind === 'audio' ? 'Audio' : track.instrument?.type === 'synth' ? 'Synth' : track.instrument?.type === 'keys' ? 'Keys' : 'Drums';
   const btn = (on: boolean, color: string, label: string, title: string, onClick: () => void) => (
     <button
       title={title}
@@ -149,7 +150,7 @@ function TrackHeader({ track, index, selected }: { track: Track; index: number; 
                 s.set({ instrumentTrackId: s.instrumentTrackId === track.id ? null : track.id, editing: null, selectedTrackId: track.id });
               }}
             >
-              {track.instrument?.type === 'synth' ? 'Synth' : 'Kit'}
+              {track.instrument?.type === 'synth' ? 'Synth' : track.instrument?.type === 'keys' ? 'Keys' : 'Kit'}
             </button>
           )}
           <input
@@ -598,9 +599,18 @@ export function Timeline() {
               <TrackHeader key={t.id} track={t} index={i} selected={t.id === s.selectedTrackId} />
             ))}
             <div className="absolute inset-x-0 flex gap-1 p-2" style={{ top: project.tracks.length * TRACK_H }}>
-              {(['audio', 'synth', 'drums'] as const).map((kind) => (
-                <button key={kind} className="flex-1 rounded px-2 py-1 text-[10px] font-semibold text-muted ring-1 ring-edge hover:bg-panel-2 hover:text-text" onClick={() => s.addTrack(kind)}>
-                  + {kind === 'audio' ? 'Audio' : kind === 'synth' ? 'Synth' : 'Drums'}
+              {(['audio', 'keys', 'synth', 'drums'] as const).map((kind) => (
+                <button
+                  key={kind}
+                  className="flex-1 rounded px-1.5 py-1 text-[10px] font-semibold text-muted ring-1 ring-edge hover:bg-panel-2 hover:text-text"
+                  title={kind === 'keys' ? 'Keys track with the Keys studio’s current patch and Piano FX' : undefined}
+                  onClick={() => {
+                    if (kind !== 'keys') return s.addTrack(kind);
+                    const keys = useKeysStore.getState();
+                    s.addTrack('keys', { name: keys.patch.name, patch: keys.patch, inserts: keys.chain });
+                  }}
+                >
+                  + {kind === 'audio' ? 'Audio' : kind === 'keys' ? 'Keys' : kind === 'synth' ? 'Synth' : 'Drums'}
                 </button>
               ))}
             </div>

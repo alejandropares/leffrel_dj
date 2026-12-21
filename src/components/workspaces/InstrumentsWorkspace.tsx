@@ -10,10 +10,13 @@ import { encodeAudioBuffer } from '@/engine/wav';
 import { notify, useAppStore } from '@/store/appStore';
 import { useDawStore } from '@/store/dawStore';
 import { useInstrumentsStore } from '@/store/instrumentsStore';
+import { useKeysStore } from '@/store/keysStore';
 import { newId, useLibraryStore } from '@/store/libraryStore';
 import { PAD_BASE_NOTE, PAD_COUNT } from '@/studio/drums/kit';
 import { noteInput } from '@/studio/NoteInput';
 import { Rack } from '@/studio/Rack';
+import { KeysStudio } from '@/components/keys/KeysStudio';
+import { KeysRack } from '@/studio/keys/KeysRack';
 
 const useRack = () => useSyncExternalStore((cb) => Rack.onChange(cb), () => `${Boolean(Rack.synth)}|${Rack.playing}`);
 
@@ -137,8 +140,10 @@ export function InstrumentsWorkspace() {
   const selectPad = useInstrumentsStore((s) => s.selectPad);
   const setWorkspace = useAppStore((s) => s.setWorkspace);
 
+  const [, setKeysReady] = useState(false);
   useEffect(() => {
     void Rack.init();
+    void KeysRack.init().then(() => setKeysReady(true));
   }, []);
 
   // Notes (MIDI keyboard, computer keys, on-screen piano) play the visible instrument.
@@ -147,7 +152,9 @@ export function InstrumentsWorkspace() {
       noteInput.subscribe(
         (pitch, velocity, on) => {
           void AudioEngine.get().resume();
-          if (useInstrumentsStore.getState().tab === 'synth') {
+          const tab = useInstrumentsStore.getState().tab;
+          if (tab === 'keys') return; // the Keys studio's own rack plays these (KeysRack)
+          if (tab === 'synth') {
             if (on) Rack.synth?.noteOn(pitch, velocity);
             else Rack.synth?.noteOff(pitch);
           } else if (on) {
@@ -168,15 +175,19 @@ export function InstrumentsWorkspace() {
         <Segmented
           value={tab}
           options={[
+            { value: 'keys', label: 'Piano & Keys' },
             { value: 'synth', label: 'PolySynth' },
             { value: 'drums', label: 'Drum Sampler' },
           ]}
           onChange={(t) => {
             Rack.synth?.allNotesOff();
+            if (t !== 'keys' && useKeysStore.getState().monitor === 'tab') KeysRack.allNotesOff();
             setTab(t);
           }}
         />
-        <span className="text-[10px] text-muted">{tab === 'synth' ? 'Subtractive / FM synth · up to 32 voices · unison ×7' : '16 pads · step sequencer · slicing'}</span>
+        <span className="text-[10px] text-muted">
+          {tab === 'keys' ? '15 layered piano / keys engines · sustain pedal · Piano FX · capture & bounce' : tab === 'synth' ? 'Subtractive / FM synth · up to 32 voices · unison ×7' : '16 pads · step sequencer · slicing'}
+        </span>
         <div className="ml-auto flex items-center gap-2">
           {tab === 'synth' && (
             <button
@@ -193,11 +204,13 @@ export function InstrumentsWorkspace() {
               New DAW track
             </button>
           )}
-          <LevelMeter meter={Rack.meter} height={26} width={10} segments={8} />
+          <LevelMeter meter={tab === 'keys' ? KeysRack.meter : Rack.meter} height={26} width={10} segments={8} />
         </div>
       </div>
 
-      {tab === 'synth' ? (
+      {tab === 'keys' ? (
+        <KeysStudio />
+      ) : tab === 'synth' ? (
         <>
           <div className="rounded-xl bg-panel p-3 ring-1 ring-edge">
             <SynthEditor params={synth} onChange={(p) => setSynth(p)} />

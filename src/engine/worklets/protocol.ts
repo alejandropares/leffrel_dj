@@ -67,3 +67,12 @@ export interface MeterReading {
   /** RMS per channel over the last reading window. */
   rms: [number, number];
 }
+
+// ---------------------------------------------------------------- recorder
+export const RECORDER_PROCESSOR = 'pcm-recorder';
+
+/** Main thread → recorder. `at`: context time to start / stop (sample-accurate). */
+export type RecorderCommand = { type: 'start'; at: number } | { type: 'stop'; at: number };
+
+/** Recorder → main thread: PCM blocks while recording, then `done` with the first frame recorded. */
+export type RecorderMessage = { type: 'chunk'; left: Float32Array; right: Float32Array } | { type: 'done'; startFrame: number; frames: number };

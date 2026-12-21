@@ -5,7 +5,11 @@
  * they are, and the same code runs live and in offline mixdowns.
  */
 
-export type EffectType = 'reverb' | 'delay' | 'filter' | 'saturator' | 'chorus';
+/** Mixer-strip effects. */
+export type CoreEffectType = 'reverb' | 'delay' | 'filter' | 'saturator' | 'chorus';
+/** Keys-oriented effects (Piano FX strip); available on every mixer strip too. */
+export type KeysEffectType = 'tape' | 'keysVerb' | 'ensemble' | 'envFilter' | 'tremolo' | 'shaper';
+export type EffectType = CoreEffectType | KeysEffectType;
 
 export interface ParamSpec {
   key: string;

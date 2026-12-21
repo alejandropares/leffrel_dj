@@ -11,6 +11,7 @@ import type { DrumKitConfig } from '@/studio/drums/kit';
 import type { DrumPattern } from '@/studio/drums/pattern';
 import type { AudioClip, Clip, MidiClip, Project, Track } from '@/studio/model';
 import type { SynthParams } from '@/studio/synth/params';
+import type { PersistedKeys } from '@/store/keysStore';
 
 /**
  * project.json — everything needed to reopen a session exactly: the DAW
@@ -103,6 +104,10 @@ export interface ProjectFile {
   library: StoredLibraryItem[];
   dj: { decks: StoredDeck[]; mixer: StoredDjMixer; sampler: ({ name: string; asset: string } | null)[] };
   instruments: { tab: RackTab; synth: SynthParams; kit: DrumKitConfig; pattern: DrumPattern; selectedPad: number };
+  /** Keys studio: patch (engine, layers, articulations), Piano FX chain, presets, capture / bounce settings. */
+  keys?: PersistedKeys;
+  /** Multisample sets used by keys patches (studio or DAW tracks); each zone is an audio asset. */
+  sampleSets?: { id: string; name: string; zones: { root: number; velocity: number; file: string; asset: string }[] }[];
   /** User samples referenced by drum kits (built-in kit sounds are regenerated, not stored). */
   samples: { id: string; name: string; asset: string }[];
   assets: Record<string, AssetEntry>;
